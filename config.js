@@ -26,6 +26,7 @@ function getSupabase() {
     return null;
 }
   
+// الشارات الملونة
 const clinicBadges = {
     'عياده': '<span class="bg-blue-100 text-blue-800 border border-blue-300 px-2.5 py-1 rounded-full font-black text-xs md:text-sm shadow-sm inline-block">🟦 عياده</span>',
     'فحص': '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full font-black text-xs md:text-sm shadow-sm inline-block">🟨 فحص</span>',
@@ -35,11 +36,10 @@ const clinicBadges = {
 const branchBadges = {
     'فرع الثورة': '<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full font-black text-xs md:text-sm shadow-sm inline-block">🟩 فرع الثورة</span>',
     'فرع الحجاز': '<span class="bg-indigo-100 text-indigo-800 border border-indigo-300 px-2.5 py-1 rounded-full font-black text-xs md:text-sm shadow-sm inline-block">🟦 فرع الحجاز</span>',
-    'فرع الغردقه': '<span class="bg-rose-100 text-rose-800 border border-rose-300 px-2.5 py-1 rounded-full font-black text-xs md:text-sm shadow-sm inline-block">🟥 فرع الغردقه</span>',
-    'فرع الجونة': '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full font-black text-xs md:text-sm shadow-sm inline-block">🟨 فرع الجونة</span>',
-    'فرع سوما باي': '<span class="bg-teal-100 text-teal-800 border border-teal-300 px-2.5 py-1 rounded-full font-black text-xs md:text-sm shadow-sm inline-block">🌊 فرع سوما باي</span>'
+    'فرع الغردقه': '<span class="bg-rose-100 text-rose-800 border border-rose-300 px-2.5 py-1 rounded-full font-black text-xs md:text-sm shadow-sm inline-block">🟥 فرع الغردقه</span>'
 };
 
+// دالة عرض شارات الفروع المتعددة
 function renderBranchBadges(branchStr) {
     if (!branchStr || branchStr === '-') return '-';
     const branches = branchStr.split(/[،,]/).map(b => b.trim()).filter(Boolean);
@@ -51,14 +51,17 @@ const rolesBadges = {
     subadmin: '<span class="text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-black">🟠 مشرف</span>',
     editor: '<span class="text-blue-700 bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-full text-xs font-bold">🔵 مدخل بيانات</span>',
     callcenter: '<span class="text-purple-700 bg-purple-100 border border-purple-200 px-2.5 py-1 rounded-full text-xs font-bold">🟣 كول سينتر</span>',
-    viewer: '<span class="text-green-700 bg-green-100 border border-green-200 px-2.5 py-1 rounded-full text-xs font-bold">🟢 استقبـال / طبيب</span>'
+    viewer: '<span class="text-green-700 bg-green-100 border border-green-200 px-2.5 py-1 rounded-full text-xs font-bold">🟢 عرض فقط</span>'
 };
 
+// 2. دالة تشغيل صوت الإشعارات الافتراضي مع المانع الذكي للتكرار
 let lastSoundPlayTime = 0;
 
 function playNotificationSound() {
     const now = Date.now();
-    if (now - lastSoundPlayTime < 2000) return;
+    if (now - lastSoundPlayTime < 2000) {
+        return;
+    }
     lastSoundPlayTime = now;
 
     try {
@@ -86,11 +89,23 @@ function playFallbackChime() {
         gain1.connect(ctx.destination);
         osc1.start(ctx.currentTime);
         osc1.stop(ctx.currentTime + 0.15);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(1318.51, ctx.currentTime + 0.08);
+        gain2.gain.setValueAtTime(0.2, ctx.currentTime + 0.08);
+        gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(ctx.currentTime + 0.08);
+        osc2.stop(ctx.currentTime + 0.35);
     } catch (err) {
         console.log("Audio play error:", err);
     }
 }
 
+// 3. دالة إظهار البوب أب الملون
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
     if (!container) return;
@@ -109,6 +124,7 @@ function showToast(message, type = 'success') {
     }, 4000);
 }
 
+// 4. دالة فتح وإغلاق قائمة الإشعارات
 document.addEventListener('click', function(e) {
     const notifContainer = document.getElementById('notifContainer');
     const notifMenu = document.getElementById('notifMenu');
@@ -130,32 +146,25 @@ function toggleNotificationsMenu(e) {
     }
 }
 
-// 🔐 التحقق من الصلاحيات مع توجيه الـ viewer مباشرة لصفحة التقارير
+// 5. دالة التحقق من الجلسة والصلاحيات
 function checkAuth(allowedRoles = null) {
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     if (!currentUser) {
         window.location.href = 'login.html';
         return null;
     }
-
-    // لو المستخدم الحالي نوعه viewer وحاول فتح صفحة رئيسية غير التقارير، يتم توجيهه للتقارير فوراً
-    const currentPage = window.location.pathname.split('/').pop();
-    if (currentUser.role === 'viewer' && currentPage !== 'reports.html') {
-        window.location.href = 'reports.html';
-        return null;
-    }
-
     if (allowedRoles) {
         const rolesArray = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
         if (!rolesArray.includes(currentUser.role)) {
             alert('عذراً، ليس لديك صلاحية للوصول لهذه الصفحة!');
-            window.location.href = currentUser.role === 'viewer' ? 'reports.html' : 'index.html';
+            window.location.href = 'index.html';
             return null;
         }
     }
     return currentUser;
 }
 
+// تسجيل الخروج
 async function logout() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     if (currentUser) {
@@ -165,6 +174,7 @@ async function logout() {
     window.location.href = 'login.html';
 }
 
+// 6. دالة تسجيل السجلات الشاملة
 async function createLog(actionType, details) {
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     const userName = currentUser ? currentUser.name : (document.getElementById('username')?.value || 'مستخدم');
@@ -192,6 +202,7 @@ async function createLog(actionType, details) {
     }
 }
 
+// 7. إضافة إشعار أونلاين
 async function addNotification(text) {
     playNotificationSound();
     showToast(text, 'success');
@@ -262,7 +273,7 @@ function renderNotifications() {
     notifications.forEach(n => {
         const timeFormatted = n.created_at ? new Date(n.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : '';
         const item = document.createElement('div');
-        item.className = `p-2.5 rounded-lg border-b ${n.is_read ? 'bg-white text-gray-600' : 'bg-blue-50 text-blue-950 font-bold border-red-100'}`;
+        item.className = `p-2.5 rounded-lg border-b ${n.is_read ? 'bg-white text-gray-600' : 'bg-red-50 text-gray-900 font-bold border-red-100'}`;
         item.innerHTML = `
             <div class="flex justify-between items-start">
                 <span>${n.text}</span>
@@ -273,6 +284,7 @@ function renderNotifications() {
     });
 }
 
+// 8. دالة نسخ نص منسق للواتساب
 function copyWhatsAppText(docName, entryType, clinic, branch, date, endDate, day, timeFrom, timeTo, substituteDoctor, notes) {
     let text = `📢 *تنبيه بشأن جدول الأطباء*\n\n`;
     text += `🔹 *نوع الإجراء:* ${entryType}\n`;
@@ -292,6 +304,7 @@ function copyWhatsAppText(docName, entryType, clinic, branch, date, endDate, day
     });
 }
 
+// 9. دالة تصدير البيانات إلى ملف أكسيل CSV
 function exportToCSV(filename, headers, rows) {
     let csvContent = "\uFEFF";
     csvContent += headers.join(",") + "\n";
