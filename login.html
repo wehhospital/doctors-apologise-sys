@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول - نظام الاعتذارات</title>
+    <title>تسجيل الدخول - المستشفى الوطني للعيون (WEH)</title>
+    <!-- 🌐 أيقونة الموقع في تابة المتصفح (Favicon) بدلاً من علامة الجلوبال -->
+    <link rel="icon" type="image/png" href="assets/logo1.png">
+    
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,41 +17,48 @@
         }
     </style>
 </head>
-<body class="min-h-screen p-4 flex items-center justify-center relative bg-cover bg-center bg-no-repeat bg-fixed" style="background-image: url('./assets/e.jpg');">
+<body class="min-h-screen p-4 flex items-center justify-center relative bg-cover bg-center bg-no-repeat bg-fixed" style="background-image: url('assets/e.jpg');">
 
-    <!-- 🌌 طبقة تظليل غامقة وفلتر ضبابي لإبراز صندوق تسجيل الدخول -->
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm z-0"></div>
+    <!-- 🌤️ طبقة خفيفة وشفافة جداً فقط لحماية ألوان الكارت دون التأثير على وضوح الصورة إطلاقاً -->
+    <div class="absolute inset-0 bg-slate-900/20 z-0"></div>
 
-    <!-- 📦 صندوق تسجيل الدخول الزجاجي الأنيق -->
-    <div class="relative z-10 w-full max-w-md">
-        <div class="bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-2xl w-full border-t-4 border-red-600 border border-white/20">
+    <!-- 📦 صندوق تسجيل الدخول الأبيض الأنيق -->
+    <div class="relative z-10 w-full max-w-md my-auto">
+        <div class="bg-white/95 backdrop-blur-sm p-8 rounded-3xl shadow-2xl w-full border-t-4 border-blue-900 border border-white/50">
             <div class="text-center mb-6">
-                <div class="w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner font-black">
-                    🏥
+                <!-- لوجو المستشفى -->
+                <img src="assets/logo.png" alt="WEH Logo" class="w-20 h-20 object-contain bg-white p-1.5 rounded-2xl mx-auto mb-3 shadow-md border border-blue-200" onerror="this.outerHTML='<div class=\'w-16 h-16 bg-blue-50 text-blue-900 border border-blue-200 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner font-black\'>👁️</div>'">
+                
+                <h1 class="text-2xl font-black text-slate-900">المستشفى الوطني للعيون</h1>
+                <p class="text-xs font-bold text-blue-900 mt-0.5">Watany Eye Hospital - WEH</p>
+                <div class="mt-2 inline-block bg-blue-100 text-blue-950 text-[11px] font-extrabold px-3 py-1 rounded-full border border-blue-200 shadow-sm">
+                    Made by Eng.Abdallah - IT Department
                 </div>
-                <h1 class="text-2xl font-black text-slate-800">تسجيل الدخول للنظام</h1>
-                <p class="text-xs font-bold text-gray-500 mt-1">جدول اعتذارات وإجراءات الأطباء</p>
             </div>
 
             <form id="loginForm" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم المستخدم</label>
-                    <input type="text" id="username" required placeholder="ادخل اسم المستخدم" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-red-500 bg-gray-50/80 focus:bg-white transition">
+                    <input type="text" id="username" required placeholder="ادخل اسم المستخدم" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700 bg-gray-50 focus:bg-white transition">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">كلمة المرور</label>
-                    <input type="password" id="password" required placeholder="••••••••" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-red-500 bg-gray-50/80 focus:bg-white transition">
+                    <input type="password" id="password" required placeholder="••••••••" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700 bg-gray-50 focus:bg-white transition">
                 </div>
 
                 <div id="loginError" class="text-red-600 text-xs font-bold hidden text-center bg-red-50 p-2.5 rounded-lg border border-red-200">
                     ❌ اسم المستخدم أو كلمة المرور غير صحيحة!
                 </div>
 
-                <button type="submit" id="loginBtn" class="w-full bg-red-600 hover:bg-red-700 active:scale-95 text-white font-black py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-base">
-                    <span id="loginBtnText">دخول</span>
+                <button type="submit" id="loginBtn" class="w-full bg-blue-900 hover:bg-blue-950 active:scale-95 text-white font-black py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-base">
+                    <span id="loginBtnText">تسجيل الدخول للنظام</span>
                     <span id="loginSpinner" class="hidden animate-spin">⏳</span>
                 </button>
             </form>
+
+            <div class="mt-6 text-center text-[11px] font-bold text-gray-400 border-t pt-3">
+                نظام الإدارة اللحظي الداخلي © Watany Eye Hospital
+            </div>
 
         </div>
     </div>
@@ -88,12 +98,11 @@
                 localStorage.setItem('currentUser', JSON.stringify(foundUser));
                 document.getElementById('loginError').classList.add('hidden');
                 
-                // حفظ اللوج في سوبا بيز
                 await createLog('تسجيل دخول', `قام (${foundUser.name}) بتسجيل الدخول إلى النظام (الصلاحية: ${foundUser.role})`);
                 
                 window.location.href = 'index.html';
             } else {
-                document.getElementById('loginBtnText').innerText = "دخول";
+                document.getElementById('loginBtnText').innerText = "تسجيل الدخول للنظام";
                 document.getElementById('loginSpinner').classList.add('hidden');
                 document.getElementById('loginError').classList.remove('hidden');
             }

@@ -3,62 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>جدول اعتذارات وإجراءات الأطباء</title>
-    <link rel="icon" type="image/png" href="assets/logo1.png" sizes="96x96">
+    <title>جدول اعتذارات وإجراءات الأطباء - المستشفى الوطني للعيون</title>
+    <!-- 🌐 أيقونة الموقع في تابة المتصفح -->
+    <link rel="icon" type="image/png" href="assets/logo.png">
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Cairo', sans-serif; }
-        th, td { white-space: nowrap !important; }
         @media print { .no-print { display: none !important; } }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen p-2 md:p-4">
+<body class="bg-slate-100 min-h-screen p-2 md:p-4">
 
     <!-- حاوية الإشعارات المنبثقة الفورية -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
 
     <div class="w-full max-w-[99%] mx-auto space-y-4">
         
-        <!-- الشريط العلوي -->
-        <div class="bg-white p-4 md:p-5 rounded-xl shadow-md border-t-4 border-red-600 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div>
-                <h1 class="text-2xl md:text-3xl font-black text-red-600">جدول إجراءات واعتذارات الأطباء</h1>
-                <p class="text-gray-600 text-xs font-bold mt-1">Made By Abdallah - IT Department</p>
+        <!-- الشريط العلوي بثيم المستشفى الوطني للعيون -->
+        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-md border-t-4 border-blue-900 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <img src="assets/logo.png" alt="WEH Logo" class="w-12 h-12 object-contain bg-white p-1 rounded-xl border border-blue-200 shadow-sm" onerror="this.outerHTML='<div class=\'w-12 h-12 bg-blue-50 text-blue-900 border border-blue-200 rounded-xl flex items-center justify-center text-2xl font-black shadow-inner\'>👁️</div>'">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black text-blue-950">جدول إجراءات واعتذارات الأطباء</h1>
+                    <p class="text-gray-600 text-xs font-bold mt-0.5">Made by Eng.Abdallah - IT Department</p>
+                </div>
             </div>
 
             <div class="flex items-center gap-3 no-print">
                 <!-- جرس الإشعارات -->
                 <div id="notifContainer" class="relative">
-                    <button onclick="toggleNotificationsMenu(event)" class="relative bg-gray-100 hover:bg-gray-200 p-2.5 rounded-xl border border-gray-300 transition text-xl flex items-center justify-center">
+                    <button onclick="toggleNotificationsMenu(event)" class="relative bg-slate-100 hover:bg-slate-200 p-2.5 rounded-xl border border-slate-300 transition text-xl flex items-center justify-center">
                         🔔
-                        <span id="notifBadge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow">0</span>
+                        <span id="notifBadge" class="hidden absolute -top-1 -right-1 bg-blue-700 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow">0</span>
                     </button>
                     <div id="notifMenu" class="hidden absolute left-0 mt-2 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 p-4 space-y-3">
                         <div class="flex justify-between items-center border-b pb-2">
                             <h3 class="font-black text-gray-800 text-sm">🔔 الإشعارات والتنبيهات</h3>
-                            <button onclick="markAllNotificationsRead()" class="text-xs text-blue-600 font-bold hover:underline">تحديد الكل كمقروء</button>
+                            <button onclick="markAllNotificationsRead()" class="text-xs text-blue-700 font-bold hover:underline">تحديد الكل كمقروء</button>
                         </div>
                         <div id="notifList" class="max-h-64 overflow-y-auto divide-y divide-gray-100 text-xs font-semibold space-y-2"></div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 bg-gray-50 p-2.5 px-4 rounded-xl border border-gray-200">
+                <div class="flex items-center gap-3 bg-slate-50 p-2.5 px-4 rounded-xl border border-slate-200">
                     <div class="text-right">
                         <p class="text-xs text-gray-500 font-bold">مرحباً بك،</p>
-                        <p id="currentUserDisplay" class="text-sm font-black text-gray-900"></p>
+                        <p id="currentUserDisplay" class="text-sm font-black text-slate-900"></p>
                     </div>
                     <span id="roleBadge" class="text-xs px-2.5 py-1 rounded-full font-bold"></span>
-                    <button onclick="logout()" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg transition mr-2">خروج 🚪</button>
+                    <button onclick="logout()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg transition mr-2">خروج 🚪</button>
                 </div>
             </div>
         </div>
 
         <!-- أزرار التنقل بين الصفحات -->
         <div class="flex gap-2 border-b border-gray-300 pb-2 no-print overflow-x-auto">
-            <a href="index.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-red-600 text-white shadow">📋 جدول الاعتذارات والطلبات</a>
+            <a href="index.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow">📋 جدول الاعتذارات والطلبات</a>
             <a id="navReportsBtn" href="reports.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">📊 التقارير والإحصائيات</a>
             <a id="navUsersBtn" href="users.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">👥 إدارة المستخدمين</a>
             <a id="navLogsBtn" href="logs.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">📜 سجل العمليات (Logs)</a>
@@ -66,36 +70,41 @@
 
         <!-- 📊 كروت الإحصائيات السريعة -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
-            <div class="bg-white p-3.5 rounded-xl shadow-sm border-r-4 border-red-600 flex justify-between items-center">
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border-r-4 border-blue-900 flex justify-between items-center">
                 <div>
                     <p class="text-xs font-bold text-gray-500">اعتذارات / طلبات اليوم</p>
-                    <h4 id="statTodayAbsences" class="text-xl font-black text-gray-900 mt-0.5">0</h4>
+                    <h4 id="statTodayAbsences" class="text-xl font-black text-blue-950 mt-0.5">0</h4>
                 </div>
                 <span class="text-2xl">📅</span>
             </div>
-            <div class="bg-white p-3.5 rounded-xl shadow-sm border-r-4 border-blue-600 flex justify-between items-center">
+            <div class="bg-white p-3.5 rounded-xl shadow-sm border-r-4 border-sky-600 flex justify-between items-center">
                 <div>
                     <p class="text-xs font-bold text-gray-500">بانتظار التنفيذ (الكول سينتر)</p>
-                    <h4 id="statPendingCC" class="text-xl font-black text-gray-900 mt-0.5">0</h4>
+                    <h4 id="statPendingCC" class="text-xl font-black text-slate-900 mt-0.5">0</h4>
                 </div>
                 <span class="text-2xl">👁️</span>
             </div>
             <div class="bg-white p-3.5 rounded-xl shadow-sm border-r-4 border-emerald-600 flex justify-between items-center">
                 <div>
                     <p class="text-xs font-bold text-gray-500">تم تنفيذها</p>
-                    <h4 id="statExecutedToday" class="text-xl font-black text-gray-900 mt-0.5">0</h4>
+                    <h4 id="statExecutedToday" class="text-xl font-black text-slate-900 mt-0.5">0</h4>
                 </div>
                 <span class="text-2xl">✅</span>
             </div>
         </div>
 
         <!-- استمارة إضافة / تعديل إجراء أو اعتذار -->
-        <div id="addFormSection" class="bg-white p-5 rounded-xl shadow-md no-print">
-            <h2 id="absenceFormTitle" class="text-xl font-black text-gray-800 mb-4 border-b pb-2">➕ إضافة طلب / إجراء جديد</h2>
+        <div id="addFormSection" class="bg-white p-5 rounded-2xl shadow-md border border-slate-200 no-print">
+            <h2 id="absenceFormTitle" class="text-xl font-black text-blue-950 mb-3 border-b pb-2">➕ إضافة طلب / إجراء جديد</h2>
+            
+            <div id="editAlertNotice" class="hidden mb-4 p-3 bg-amber-50 border-r-4 border-amber-500 rounded-xl flex items-center gap-2.5 text-amber-950 text-xs md:text-sm font-extrabold shadow-sm animate-pulse">
+                <span class="text-xl">⚠️</span>
+                <span>تنبيه هام: يرجى ضرورة إبلاغ قسم خدمة العملاء بأي تعديلات يتم إجراؤها على مواعيد أو طلبات الأطباء فوراً!</span>
+            </div>
+
             <form id="absenceForm" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <input type="hidden" id="editingAbsenceId">
 
-                <!-- نوع الإجراء / الطلب -->
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">نوع الإجراء / الطلب *</label>
                     <select id="entryType" required onchange="handleEntryTypeChange()" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold outline-none bg-white">
@@ -106,17 +115,15 @@
                     </select>
                 </div>
 
-                <!-- اسم الطبيب مع الإكمال التلقائي الذكي -->
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم الطبيب *</label>
-                    <input type="text" id="doctorName" list="doctorsList" required placeholder="د. اسم الطبيب" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold focus:ring-2 focus:ring-red-500 outline-none">
+                    <input type="text" id="doctorName" list="doctorsList" required placeholder="د. اسم الطبيب" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-700 outline-none">
                     <datalist id="doctorsList"></datalist>
                 </div>
 
-                <!-- 🏥 خانة "عياده - فحص - عمليات" الجديدة بنظام الشارات المتعددة -->
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">عياده - فحص - عمليات *</label>
-                    <select id="clinicSelect" onchange="handleClinicSelect(this)" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-red-500 outline-none transition">
+                    <select id="clinicSelect" onchange="handleClinicSelect(this)" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-blue-700 outline-none transition">
                         <option value="" disabled selected>-- اختر النوع لإضافته --</option>
                         <option value="عياده">🟦 عياده</option>
                         <option value="فحص">🟨 فحص</option>
@@ -126,7 +133,6 @@
                     <div id="selectedClinicsTags" class="flex flex-wrap gap-1.5 mt-2 min-h-[26px]"></div>
                 </div>
 
-                <!-- 🔬 خانة "نوع الفحص" (بنظام الشارات) -->
                 <div id="examTypeContainer" class="md:col-span-1">
                     <label class="block text-xs font-bold text-gray-700 mb-1">نوع الفحص</label>
                     <select id="examTypeSelect" disabled onchange="handleExamTypeSelect(this)" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-bold bg-gray-100 text-gray-400 cursor-not-allowed outline-none transition">
@@ -144,134 +150,84 @@
                         <option value="Field of Vision">Field of Vision</option>
                         <option value="IPL">IPL</option>
                         <option value="طبقة الدموع">طبقة الدموع</option>
+                        <option value="حساسية التباين">حساسية التباين</option>
+                        <option value="Corvis">Corvis</option>
                         <option value="All">All (الكل)</option>
                     </select>
                     <p id="examTypeHint" class="text-[10px] text-gray-400 font-bold mt-1">يتطلب اختيار 'فحص' لتفعيل القائمة</p>
                     <div id="selectedExamsTags" class="flex flex-wrap gap-1.5 mt-2 min-h-[26px]"></div>
                 </div>
 
-                <!-- 🏥 خانة "الفرع / الفروع" بنظام الشارات المتعددة -->
-                <div id="branchSection" class="md:col-span-1">
-                    <label class="block text-xs font-bold text-gray-700 mb-1">الفرع / الفروع *</label>
-                    <select id="branchSelect" onchange="handleBranchSelect(this)" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-red-500 outline-none transition">
-                        <option value="" disabled selected>-- اختر الفرع لإضافته --</option>
+                <div id="branchSection" class="md:col-span-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">الفرع / الفروع (يمكنك اختيار أكثر من فرع) *</label>
+                    <select id="branchSelect" onchange="handleBranchSelect(this)" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-blue-700 outline-none transition">
+                        <option value="" disabled selected>-- اختر فرعاً لإضافته وتحديد مواعيده --</option>
                         <option value="فرع الثورة">🟩 فرع الثورة</option>
                         <option value="فرع الحجاز">🟦 فرع الحجاز</option>
                         <option value="فرع الغردقه">🟥 فرع الغردقه</option>
+                        <option value="فرع الجونة">🟨 فرع الجونة</option>
+                        <option value="فرع سوما باي">🌊 فرع سوما باي</option>
                         <option value="All">All (كل الفروع)</option>
                     </select>
                     <div id="selectedBranchesTags" class="flex flex-wrap gap-1.5 mt-2 min-h-[26px]"></div>
                 </div>
 
-                <!-- من تاريخ -->
-                <div>
-                    <label id="dateLabel" class="block text-xs font-bold text-gray-700 mb-1">التاريخ *</label>
-                    <input type="date" id="date" required onchange="updateDay()" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none">
-                </div>
-
-                <!-- إلى تاريخ (خاص باعتذار فترة فقط) -->
-                <div id="endDateContainer" class="hidden">
-                    <label class="block text-xs font-bold text-purple-800 mb-1">إلى تاريخ (انتهاء الفترة) *</label>
-                    <input type="date" id="endDate" class="w-full border-2 border-purple-400 rounded-lg p-2.5 text-sm font-bold outline-none bg-purple-50">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">اليوم</label>
-                    <input type="text" id="day" readonly class="w-full bg-gray-100 border border-gray-400 rounded-lg p-2.5 text-sm font-bold cursor-not-allowed">
-                </div>
-
-                <!-- وقت البدء -->
-                <div id="timeFromContainer">
-                    <label class="block text-xs font-bold text-gray-700 mb-1">من (الساعة) *</label>
-                    <select id="timeFrom" required class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white">
-                        <option value="" disabled selected>اختر الساعة</option>
-                        <option value="08:00 صباحاً">☀️ 08:00 صباحاً</option>
-                        <option value="09:00 صباحاً">☀️ 09:00 صباحاً</option>
-                        <option value="10:00 صباحاً">☀️ 10:00 صباحاً</option>
-                        <option value="11:00 صباحاً">☀️ 11:00 صباحاً</option>
-                        <option value="12:00 ظهراً">🌤️ 12:00 ظهراً</option>
-                        <option value="01:00 مساءً">🌙 01:00 مساءً</option>
-                        <option value="02:00 مساءً">🌙 02:00 مساءً</option>
-                        <option value="03:00 مساءً">🌙 03:00 مساءً</option>
-                        <option value="04:00 مساءً">🌙 04:00 مساءً</option>
-                        <option value="05:00 مساءً">🌙 05:00 مساءً</option>
-                        <option value="06:00 مساءً">🌙 06:00 مساءً</option>
-                        <option value="07:00 مساءً">🌙 07:00 مساءً</option>
-                        <option value="08:00 مساءً">🌙 08:00 مساءً</option>
-                        <option value="09:00 مساءً">🌙 09:00 مساءً</option>
-                        <option value="10:00 مساءً">🌙 10:00 مساءً</option>
-                        <option value="11:00 مساءً">🌙 11:00 مساءً</option>
-                        <option value="12:00 منتصف الليل">🌌 12:00 منتصف الليل</option>
-                    </select>
-                </div>
-
-                <!-- وقت الانتهاء -->
-                <div id="timeToContainer">
-                    <label class="block text-xs font-bold text-gray-700 mb-1">إلى (الساعة) *</label>
-                    <select id="timeTo" required class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white">
-                        <option value="" disabled selected>اختر الساعة</option>
-                        <option value="08:00 صباحاً">☀️ 08:00 صباحاً</option>
-                        <option value="09:00 صباحاً">☀️ 09:00 صباحاً</option>
-                        <option value="10:00 صباحاً">☀️ 10:00 صباحاً</option>
-                        <option value="11:00 صباحاً">☀️ 11:00 صباحاً</option>
-                        <option value="12:00 ظهراً">🌤️ 12:00 ظهراً</option>
-                        <option value="01:00 مساءً">🌙 01:00 مساءً</option>
-                        <option value="02:00 مساءً">🌙 02:00 مساءً</option>
-                        <option value="03:00 مساءً">🌙 03:00 مساءً</option>
-                        <option value="04:00 مساءً">🌙 04:00 مساءً</option>
-                        <option value="05:00 مساءً">🌙 05:00 مساءً</option>
-                        <option value="06:00 مساءً">🌙 06:00 مساءً</option>
-                        <option value="07:00 مساءً">🌙 07:00 مساءً</option>
-                        <option value="08:00 مساءً">🌙 08:00 مساءً</option>
-                        <option value="09:00 مساءً">🌙 09:00 مساءً</option>
-                        <option value="10:00 مساءً">🌙 10:00 مساءً</option>
-                        <option value="11:00 مساءً">🌙 11:00 مساءً</option>
-                        <option value="12:00 منتصف الليل">🌌 12:00 منتصف الليل</option>
-                    </select>
-                </div>
-
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم الطبيب البديل</label>
-                    <input type="text" id="substituteDoctor" placeholder="اختياري" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none">
+                    <input type="text" id="substituteDoctor" placeholder="اختياري" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
                 </div>
 
-                <div class="md:col-span-3 lg:col-span-3">
+                <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">ملاحظات</label>
-                    <input type="text" id="notes" placeholder="أي تفاصيل أخرى..." class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none">
+                    <input type="text" id="notes" placeholder="أي تفاصيل أخرى..." class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
                 </div>
 
-                <div class="md:col-span-4 flex items-end gap-2">
-                    <button type="submit" id="absenceSubmitBtn" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-2.5 px-4 rounded-lg shadow text-base">حفظ البيانات</button>
-                    <button type="button" id="absenceCancelBtn" onclick="resetAbsenceForm()" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 px-4 rounded-lg text-base">إلغاء</button>
+                <!-- 📅 تحديد المواعيد المستقلة لكل فرع مختار -->
+                <div class="md:col-span-4 space-y-3 border-t pt-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h3 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                            <span>🕒</span>
+                            <span>مواعيد وساعات التواجد / الاعتذار لكل فرع:</span>
+                        </h3>
+                        <button type="button" id="copyFirstScheduleBtn" onclick="copyFirstBranchScheduleToAll()" class="hidden text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3 py-1.5 rounded-lg font-bold transition">
+                            📋 نسخ مواعيد الفرع الأول لباقي الفروع
+                        </button>
+                    </div>
+
+                    <div id="branchSchedulesContainer" class="space-y-3">
+                        <div class="p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl text-center text-xs font-bold text-slate-500">
+                            يرجى اختيار فرع واحد على الأقل من قائمة الفروع أعلاه لتحديد مواعيده وساعاته.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-4 flex items-end gap-2 pt-2 border-t">
+                    <button type="submit" id="absenceSubmitBtn" class="w-full bg-blue-900 hover:bg-blue-950 active:scale-95 text-white font-black py-3 px-4 rounded-xl shadow-md text-base transition">حفظ البيانات</button>
+                    <button type="button" id="absenceCancelBtn" onclick="resetAbsenceForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-xl text-base transition">إلغاء</button>
                 </div>
             </form>
         </div>
 
         <!-- أدوات البحث والمسح مع دعم البحث الذكي بالتواريخ -->
-        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 no-print bg-white p-4 rounded-xl shadow-md">
-            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 بحث باسم الطبيب، الفرع، أو تاريخ محدد (مثال: 9/9 أو 2026-09-09)..." class="w-full sm:w-96 border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-red-500">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 بحث باسم الطبيب، الفرع، أو تاريخ محدد (مثال: 9/9 أو 2026-09-09)..." class="w-full sm:w-96 border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
             <div class="flex gap-2">
-                <button id="clearAllBtn" onclick="clearAllData()" class="bg-red-100 hover:bg-red-200 text-red-700 px-5 py-2.5 rounded-lg text-sm font-bold">🗑️ مسح الكل</button>
+                <button id="clearAllBtn" onclick="clearAllData()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-5 py-2.5 rounded-xl text-sm font-bold transition">🗑️ مسح الكل</button>
             </div>
         </div>
 
-        <!-- الجدول الرئيسي مع التمرير الأفقي العام للجدول بالكامل -->
-        <div class="bg-white rounded-2xl shadow-xl overflow-x-auto print-table border border-gray-300 w-full">
-            <table class="w-full text-center border-collapse min-w-[1250px]">
+        <!-- 📋 الجدول الرئيسي بنظام التيكيت القابل للطي والتوسيع (Master-Detail Rows) -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-300 w-full">
+            <table class="w-full text-center border-collapse">
                 <thead>
-                    <tr class="bg-slate-800 text-white text-sm font-black tracking-wide border-b-2 border-slate-900">
-                        <th class="py-3.5 px-3 border-l border-slate-700">م</th>
+                    <tr class="bg-slate-900 text-white text-sm font-black tracking-wide border-b-2 border-slate-950">
+                        <th class="py-3.5 px-3 border-l border-slate-700 w-12">م</th>
                         <th class="py-3.5 px-3 border-l border-slate-700">نوع الإجراء</th>
-                        <th class="py-3.5 px-3 border-l border-slate-700 text-red-300">اسم الطبيب</th>
-                        <th class="py-3.5 px-3 border-l border-slate-700">عياده - فحص - عمليات</th>
-                        <th class="py-3.5 px-3 border-l border-slate-700">الفرع / الفروع</th>
+                        <th class="py-3.5 px-3 border-l border-slate-700 text-blue-200">اسم الطبيب</th>
+                        <th class="py-3.5 px-3 border-l border-slate-700">الفرع</th>
                         <th class="py-3.5 px-3 border-l border-slate-700">التاريخ / الفترة</th>
-                        <th class="py-3.5 px-3 border-l border-slate-700">اليوم</th>
-                        <th class="py-3.5 px-3 border-l border-slate-700">من</th>
-                        <th class="py-3.5 px-3 border-l border-slate-700">إلى</th>
-                        <th class="py-3.5 px-3 border-l border-slate-700 text-red-300">اسم الطبيب البديل</th>
-                        <th class="py-3.5 px-3 border-l border-slate-700">ملاحظات وإجراءات الكول سينتر</th>
-                        <th id="actionHeader" class="py-3.5 px-3 no-print">إجراءات</th>
+                        <th class="py-3.5 px-3 border-l border-slate-700">موجز الحالة</th>
+                        <th class="py-3.5 px-3 w-32 no-print">التفاصيل الكاملة</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody" class="divide-y divide-gray-200 text-sm font-bold"></tbody>
@@ -287,10 +243,34 @@
         let selectedExamsList = [];
         let selectedBranchesList = [];
         let selectedClinicsList = [];
+        let branchSchedulesData = {};
+
+        let expandedRows = new Set();
 
         const daysArabic = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-        const allBranchOptionsList = ["فرع الثورة", "فرع الحجاز", "فرع الغردقه"];
+        const allBranchOptionsList = ["فرع الثورة", "فرع الحجاز", "فرع الغردقه", "فرع الجونة", "فرع سوما باي"];
         const allClinicOptionsList = ["عياده", "فحص", "عمليات"];
+
+        const timeOptionsHTML = `
+            <option value="" disabled selected>اختر الساعة</option>
+            <option value="08:00 صباحاً">☀️ 08:00 صباحاً</option>
+            <option value="09:00 صباحاً">☀️ 09:00 صباحاً</option>
+            <option value="10:00 صباحاً">☀️ 10:00 صباحاً</option>
+            <option value="11:00 صباحاً">☀️ 11:00 صباحاً</option>
+            <option value="12:00 ظهراً">🌤️ 12:00 ظهراً</option>
+            <option value="01:00 مساءً">🌙 01:00 مساءً</option>
+            <option value="02:00 مساءً">🌙 02:00 مساءً</option>
+            <option value="03:00 مساءً">🌙 03:00 مساءً</option>
+            <option value="04:00 مساءً">🌙 04:00 مساءً</option>
+            <option value="05:00 مساءً">🌙 05:00 مساءً</option>
+            <option value="06:00 مساءً">🌙 06:00 مساءً</option>
+            <option value="07:00 مساءً">🌙 07:00 مساءً</option>
+            <option value="08:00 مساءً">🌙 08:00 مساءً</option>
+            <option value="09:00 مساءً">🌙 09:00 مساءً</option>
+            <option value="10:00 مساءً">🌙 10:00 مساءً</option>
+            <option value="11:00 مساءً">🌙 11:00 مساءً</option>
+            <option value="12:00 منتصف الليل">🌌 12:00 منتصف الليل</option>
+        `;
 
         const entryTypeCellStyles = {
             'اعتذار': 'bg-red-500 text-white font-black border-l border-red-600',
@@ -300,7 +280,15 @@
             'تعديل': 'bg-amber-500 text-white font-black border-l border-amber-600'
         };
 
-        // 🎯 مُحلل التواريخ الذكي والدقيق للبحث
+        function toggleRowDetails(id) {
+            if (expandedRows.has(id)) {
+                expandedRows.delete(id);
+            } else {
+                expandedRows.add(id);
+            }
+            renderTable();
+        }
+
         function parseDateQuery(q) {
             if (!q) return null;
             const clean = q.trim().replace(/-/g, '/');
@@ -354,7 +342,6 @@
             return false;
         }
 
-        // 🏥 دوال إدارة شارات (عياده - فحص - عمليات)
         function handleClinicSelect(selectEl) {
             const val = selectEl.value;
             if (!val) return;
@@ -411,7 +398,7 @@
 
             if (selectedClinicsList.includes('فحص')) {
                 selectEl.disabled = false;
-                selectEl.className = "w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-red-500 outline-none transition";
+                selectEl.className = "w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-blue-700 outline-none transition";
                 hintEl.innerText = "اختر فحصاً من القائمة لإضافته كعلامة أدناه";
                 hintEl.className = "text-[10px] text-gray-600 font-bold mt-1";
             } else {
@@ -425,7 +412,6 @@
             }
         }
 
-        // دالة عرض شارات العيادات والفحوصات في الجدول
         function renderClinicBadges(clinicStr, examTypeStr) {
             if (!clinicStr || clinicStr === '-') return '-';
             const clinics = clinicStr.split(/[،,]/).map(c => c.trim()).filter(Boolean);
@@ -438,13 +424,14 @@
             }).join(' ');
         }
 
-        // 🏥 دوال إدارة شارات الفروع (Branch Tags)
         function handleBranchSelect(selectEl) {
             const val = selectEl.value;
             if (!val) return;
 
             if (val === 'All') {
-                selectedBranchesList = [...allBranchOptionsList];
+                allBranchOptionsList.forEach(b => {
+                    if (!selectedBranchesList.includes(b)) selectedBranchesList.push(b);
+                });
             } else {
                 if (!selectedBranchesList.includes(val)) {
                     selectedBranchesList.push(val);
@@ -453,11 +440,14 @@
 
             selectEl.value = "";
             renderSelectedBranchTags();
+            renderBranchSchedules();
         }
 
         function removeBranchTag(branchName) {
             selectedBranchesList = selectedBranchesList.filter(b => b !== branchName);
+            delete branchSchedulesData[branchName];
             renderSelectedBranchTags();
+            renderBranchSchedules();
         }
 
         function renderSelectedBranchTags() {
@@ -473,6 +463,8 @@
                 if (branch.includes("الثورة")) badgeStyle = "text-emerald-800 bg-emerald-50 border-emerald-300";
                 else if (branch.includes("الحجاز")) badgeStyle = "text-indigo-800 bg-indigo-50 border-indigo-300";
                 else if (branch.includes("الغردقه")) badgeStyle = "text-rose-800 bg-rose-50 border-rose-300";
+                else if (branch.includes("الجونة")) badgeStyle = "text-amber-800 bg-amber-50 border-amber-300";
+                else if (branch.includes("سوما باي")) badgeStyle = "text-teal-800 bg-teal-50 border-teal-300";
 
                 tag.className = `${badgeStyle} border px-2.5 py-1 rounded-lg font-black text-xs shadow-sm inline-flex items-center gap-1.5`;
                 tag.innerHTML = `
@@ -483,11 +475,139 @@
             });
         }
 
-        function getSelectedBranchesString() {
-            return selectedBranchesList.length > 0 ? selectedBranchesList.join('، ') : '-';
+        function renderBranchSchedules() {
+            const container = document.getElementById('branchSchedulesContainer');
+            const copyBtn = document.getElementById('copyFirstScheduleBtn');
+            if (!container) return;
+
+            if (selectedBranchesList.length === 0) {
+                container.innerHTML = `
+                    <div class="p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl text-center text-xs font-bold text-slate-500">
+                        يرجى اختيار فرع واحد على الأقل من قائمة الفروع أعلاه لتحديد مواعيده وساعاته.
+                    </div>
+                `;
+                if (copyBtn) copyBtn.classList.add('hidden');
+                return;
+            }
+
+            if (copyBtn) {
+                if (selectedBranchesList.length > 1) copyBtn.classList.remove('hidden');
+                else copyBtn.classList.add('hidden');
+            }
+
+            const entryType = document.getElementById('entryType').value;
+            const isPeriod = (entryType === 'اعتذار فترة');
+
+            container.innerHTML = '';
+
+            selectedBranchesList.forEach((branch, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 p-3.5 rounded-xl border border-slate-300 shadow-sm space-y-2.5";
+                
+                const currentData = branchSchedulesData[branch] || {};
+                let scheduleInputsHTML = '';
+
+                if (isPeriod) {
+                    scheduleInputsHTML = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-purple-900 mb-1">من تاريخ (بدء الفترة) *</label>
+                                <input type="date" id="branch_date_${idx}" required value="${currentData.date || ''}" onchange="saveBranchInputData('${branch}', 'date', this.value)" class="w-full border-2 border-purple-300 rounded-lg p-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-purple-600 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-purple-900 mb-1">إلى تاريخ (انتهاء الفترة) *</label>
+                                <input type="date" id="branch_end_date_${idx}" required value="${currentData.endDate || ''}" onchange="saveBranchInputData('${branch}', 'endDate', this.value)" class="w-full border-2 border-purple-300 rounded-lg p-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-purple-600 bg-white">
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    scheduleInputsHTML = `
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">التاريخ *</label>
+                                <input type="date" id="branch_date_${idx}" required value="${currentData.date || ''}" onchange="onBranchDateChange('${branch}', ${idx}, this.value)" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">اليوم</label>
+                                <input type="text" id="branch_day_${idx}" readonly value="${currentData.day || ''}" class="w-full bg-slate-200 border border-gray-400 rounded-lg p-2 text-sm font-bold text-slate-700 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">من (الساعة) *</label>
+                                <select id="branch_time_from_${idx}" required onchange="saveBranchInputData('${branch}', 'timeFrom', this.value)" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">
+                                    ${timeOptionsHTML}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">إلى (الساعة) *</label>
+                                <select id="branch_time_to_${idx}" required onchange="saveBranchInputData('${branch}', 'timeTo', this.value)" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">
+                                    ${timeOptionsHTML}
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <span class="font-black text-xs text-blue-950 flex items-center gap-1.5">
+                            <span>📍</span>
+                            <span>مواعيد: ${branch}</span>
+                        </span>
+                        <span class="text-[11px] font-bold text-gray-500">الفرع رقم (${idx + 1})</span>
+                    </div>
+                    ${scheduleInputsHTML}
+                `;
+
+                container.appendChild(card);
+
+                if (!isPeriod) {
+                    if (currentData.timeFrom) {
+                        const selFrom = document.getElementById(`branch_time_from_${idx}`);
+                        if (selFrom) selFrom.value = currentData.timeFrom;
+                    }
+                    if (currentData.timeTo) {
+                        const selTo = document.getElementById(`branch_time_to_${idx}`);
+                        if (selTo) selTo.value = currentData.timeTo;
+                    }
+                }
+            });
         }
 
-        // 🔬 دوال إدارة شارات الفحوصات (Exam Tags)
+        function saveBranchInputData(branch, field, val) {
+            if (!branchSchedulesData[branch]) branchSchedulesData[branch] = {};
+            branchSchedulesData[branch][field] = val;
+        }
+
+        function onBranchDateChange(branch, idx, val) {
+            saveBranchInputData(branch, 'date', val);
+            if (val) {
+                const dayName = daysArabic[new Date(val).getDay()];
+                saveBranchInputData(branch, 'day', dayName);
+                const dayInput = document.getElementById(`branch_day_${idx}`);
+                if (dayInput) dayInput.value = dayName;
+            }
+        }
+
+        function copyFirstBranchScheduleToAll() {
+            if (selectedBranchesList.length <= 1) return;
+            const firstBranch = selectedBranchesList[0];
+            const firstData = branchSchedulesData[firstBranch];
+
+            if (!firstData || (!firstData.date && !firstData.timeFrom)) {
+                alert('يرجى تحديد مواعيد الفرع الأول أولاً قبل نسخها!');
+                return;
+            }
+
+            selectedBranchesList.forEach((b, idx) => {
+                if (idx > 0) {
+                    branchSchedulesData[b] = { ...firstData };
+                }
+            });
+
+            renderBranchSchedules();
+            showToast('✅ تم نسخ مواعيد الفرع الأول لباقي الفروع بنجاح!', 'success');
+        }
+
         function handleExamTypeSelect(selectEl) {
             const val = selectEl.value;
             if (!val) return;
@@ -532,34 +652,10 @@
             return selectedExamsList.length > 0 ? selectedExamsList.join(', ') : '-';
         }
 
-        // التبديل بين الحقول الخاصة باعتذار الفترة واليومي
         function handleEntryTypeChange() {
-            const type = document.getElementById('entryType').value;
-            const timeFromDiv = document.getElementById('timeFromContainer');
-            const timeToDiv = document.getElementById('timeToContainer');
-            const endDateDiv = document.getElementById('endDateContainer');
-            const dateLabel = document.getElementById('dateLabel');
-
-            if (type === 'اعتذار فترة') {
-                timeFromDiv.classList.add('hidden');
-                timeToDiv.classList.add('hidden');
-                endDateDiv.classList.remove('hidden');
-                dateLabel.innerText = "من تاريخ (بدء الفترة) *";
-                document.getElementById('timeFrom').required = false;
-                document.getElementById('timeTo').required = false;
-                document.getElementById('endDate').required = true;
-            } else {
-                timeFromDiv.classList.remove('hidden');
-                timeToDiv.classList.remove('hidden');
-                endDateDiv.classList.add('hidden');
-                dateLabel.innerText = "التاريخ *";
-                document.getElementById('timeFrom').required = true;
-                document.getElementById('timeTo').required = true;
-                document.getElementById('endDate').required = false;
-            }
+            renderBranchSchedules();
         }
 
-        // تحديث مقترحات أسماء الأطباء
         function updateDoctorsDatalist() {
             const listEl = document.getElementById('doctorsList');
             if (!listEl) return;
@@ -567,13 +663,16 @@
             listEl.innerHTML = uniqueDocs.map(d => `<option value="${d}">`).join('');
         }
 
-        // تحديث الكروت الإحصائية اليومية مع مراعاة حجب الـ 6 دقائق للكول سينتر
         function updateSummaryStats() {
             const todayStr = new Date().toISOString().split('T')[0];
             const now = Date.now();
 
             const visibleAbsences = absences.filter(item => {
-                if (currentUser.role === 'callcenter' || currentUser.role === 'viewer') {
+                // 💡 المدير والمشرف يريان الطلبات فوراً، بينما الكول سينتر ينتظر 6 دقائق
+                if (currentUser.role === 'admin') {
+                    return true;
+                }
+                else{
                     const createdTime = item.createdTimestamp || now;
                     const elapsedSeconds = (now - createdTime) / 1000;
                     if (elapsedSeconds < 360) return false;
@@ -581,13 +680,8 @@
                 return true;
             });
 
-            // 1. إجمالي طلبات اليوم
             const todayCount = visibleAbsences.filter(a => a.date === todayStr || (a.endDate && a.date <= todayStr && a.endDate >= todayStr)).length;
-            
-            // 2. بانتظار التنفيذ (أي طلب لم يُنفذ بعد)
             const pendingCC = visibleAbsences.filter(a => !a.ccExecuted).length;
-            
-            // 3. تم تنفيذها
             const executedToday = visibleAbsences.filter(a => a.ccExecuted).length;
 
             if (document.getElementById('statTodayAbsences')) document.getElementById('statTodayAbsences').innerText = todayCount;
@@ -609,26 +703,26 @@
             const badge = document.getElementById('roleBadge');
             
             if (currentUser.role === 'admin') {
-                badge.innerText = "مدير النظام"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-red-100 text-red-800";
+                badge.innerText = "مدير النظام"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-blue-100 text-blue-900 border border-blue-300";
                 document.getElementById('navReportsBtn').classList.remove('hidden');
                 document.getElementById('navUsersBtn').classList.remove('hidden');
                 document.getElementById('navLogsBtn').classList.remove('hidden');
             } else if (currentUser.role === 'subadmin') {
-                badge.innerText = "مشرف"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-800";
+                badge.innerText = "مشرف"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-900 border border-amber-300";
                 document.getElementById('navReportsBtn').classList.remove('hidden');
                 document.getElementById('navLogsBtn').classList.remove('hidden');
                 document.getElementById('clearAllBtn').classList.add('hidden');
             } else if (currentUser.role === 'editor') {
-                badge.innerText = "مدخل بيانات"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-blue-100 text-blue-800";
+                badge.innerText = "مدخل بيانات"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-sky-100 text-sky-900 border border-sky-300";
                 document.getElementById('navReportsBtn').classList.remove('hidden');
                 document.getElementById('clearAllBtn').classList.add('hidden');
             } else if (currentUser.role === 'callcenter') {
-                badge.innerText = "كول سينتر"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-purple-100 text-purple-800";
+                badge.innerText = "كول سينتر"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-purple-100 text-purple-900 border border-purple-300";
                 document.getElementById('addFormSection').classList.add('hidden');
                 document.getElementById('clearAllBtn').classList.add('hidden');
                 document.getElementById('actionHeader').classList.add('hidden');
             } else {
-                badge.innerText = "عرض فقط"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-green-100 text-green-800";
+                badge.innerText = "عرض فقط"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-green-100 text-green-900 border border-green-300";
                 document.getElementById('addFormSection').classList.add('hidden');
                 document.getElementById('clearAllBtn').classList.add('hidden');
                 document.getElementById('actionHeader').classList.add('hidden');
@@ -654,12 +748,13 @@
                     branch: item.branch || '-',
                     date: item.date, 
                     endDate: item.end_date || null,
-                    day: item.day, 
+                    day: item.day || '-', 
                     timeFrom: item.time_from, 
                     timeTo: item.time_to,
                     substituteDoctor: item.substitute_doctor, 
                     notes: item.notes, 
                     created_at: item.created_at || null,
+                    created_by_name: item.created_by_name || 'مستخدم',
                     ccSeen: Boolean(item.cc_seen),
                     ccSeenBy: item.cc_seen_by || '',
                     ccSeenTimestamp: item.cc_seen_timestamp ? new Date(item.cc_seen_timestamp).getTime() : null,
@@ -681,24 +776,19 @@
             const editId = document.getElementById('editingAbsenceId').value;
             const entryTypeVal = document.getElementById('entryType').value;
             const doctorNameVal = document.getElementById('doctorName').value.trim();
-            const dateVal = document.getElementById('date').value;
-            const endDateVal = document.getElementById('endDate').value;
+            const isPeriod = (entryTypeVal === 'اعتذار فترة');
 
-            // 1. جلب العيادات المختارة
             const clinicVal = getSelectedClinicsString();
             if (clinicVal === '-') {
                 alert('يرجى اختيار نوع واحد على الأقل من (عيادة / فحص / عمليات)!');
                 return;
             }
 
-            // 2. جلب الفروع المختارة
-            const branchVal = getSelectedBranchesString();
-            if (branchVal === '-') {
+            if (selectedBranchesList.length === 0) {
                 alert('يرجى اختيار فرع واحد على الأقل من قائمة الفروع!');
                 return;
             }
 
-            // 3. جلب الفحوصات إذا تم اختيار "فحص"
             let examTypeVal = '-';
             if (selectedClinicsList.includes('فحص')) {
                 examTypeVal = getSelectedExamsString();
@@ -708,67 +798,99 @@
                 }
             }
 
-            if (!editId) {
-                const hasConflict = absences.some(item => {
-                    if (item.doctorName.trim().toLowerCase() === doctorNameVal.toLowerCase()) {
-                        if (entryTypeVal === 'اعتذار فترة' || item.entryType === 'اعتذار فترة') {
-                            const newStart = new Date(dateVal);
-                            const newEnd = endDateVal ? new Date(endDateVal) : new Date(dateVal);
-                            const itemStart = new Date(item.date);
-                            const itemEnd = item.endDate ? new Date(item.endDate) : new Date(item.date);
-                            return (newStart <= itemEnd && newEnd >= itemStart);
-                        }
-                        return item.date === dateVal;
-                    }
-                    return false;
-                });
+            const recordsToSave = [];
 
-                if (hasConflict) {
-                    if (!confirm(`⚠️ تنبيه تعارض: يوجد إجراء/اعتذار سابق مسجل لـ (${doctorNameVal}) في نفس هذا التاريخ أو الفترة!\n\nهل تريد الاستمرار بالحفظ رغم التعارض؟`)) {
+            for (let idx = 0; idx < selectedBranchesList.length; idx++) {
+                const branchName = selectedBranchesList[idx];
+                
+                const dateInput = document.getElementById(`branch_date_${idx}`);
+                const endDateInput = document.getElementById(`branch_end_date_${idx}`);
+                const timeFromInput = document.getElementById(`branch_time_from_${idx}`);
+                const timeToInput = document.getElementById(`branch_time_to_${idx}`);
+                const dayInput = document.getElementById(`branch_day_${idx}`);
+
+                const dateVal = dateInput ? dateInput.value : '';
+                const endDateVal = endDateInput ? endDateInput.value : '';
+                const timeFromVal = timeFromInput ? timeFromInput.value : '';
+                const timeToVal = timeToInput ? timeToInput.value : '';
+                const dayVal = dayInput ? dayInput.value : (dateVal ? (daysArabic[new Date(dateVal).getDay()] || '-') : '-');
+
+                if (isPeriod) {
+                    if (!dateVal || !endDateVal) {
+                        alert(`يرجى استكمال تحديد فترة الغياب (من تاريخ وإلى تاريخ) لـ ${branchName}!`);
                         return;
                     }
+
+                    recordsToSave.push({
+                        entry_type: entryTypeVal,
+                        doctor_name: doctorNameVal,
+                        clinic: clinicVal,
+                        exam_type: examTypeVal,
+                        branch: branchName,
+                        date: dateVal,
+                        end_date: endDateVal,
+                        day: '-',
+                        time_from: 'طوال الفترة',
+                        time_to: 'طوال الفترة',
+                        substitute_doctor: document.getElementById('substituteDoctor').value || '-',
+                        notes: document.getElementById('notes').value || '-',
+                        created_by_name: currentUser ? currentUser.name : 'مستخدم',
+                        created_at: new Date().toISOString()
+                    });
+                } else {
+                    if (!dateVal || !timeFromVal || !timeToVal) {
+                        alert(`يرجى استكمال تحديد المواعيد (التاريخ وساعات من وإلى) لـ ${branchName}!`);
+                        return;
+                    }
+
+                    recordsToSave.push({
+                        entry_type: entryTypeVal,
+                        doctor_name: doctorNameVal,
+                        clinic: clinicVal,
+                        exam_type: examTypeVal,
+                        branch: branchName,
+                        date: dateVal,
+                        end_date: null,
+                        day: dayVal,
+                        time_from: timeFromVal,
+                        time_to: timeToVal,
+                        substitute_doctor: document.getElementById('substituteDoctor').value || '-',
+                        notes: document.getElementById('notes').value || '-',
+                        created_by_name: currentUser ? currentUser.name : 'مستخدم',
+                        created_at: new Date().toISOString()
+                    });
                 }
             }
 
-            const isPeriod = entryTypeVal === 'اعتذار فترة';
             const client = getSupabase();
 
-            const absencePayload = {
-                entry_type: entryTypeVal,
-                doctor_name: doctorNameVal,
-                clinic: clinicVal,
-                exam_type: examTypeVal,
-                branch: branchVal,
-                date: dateVal,
-                end_date: isPeriod ? endDateVal : null,
-                day: document.getElementById('day').value,
-                time_from: isPeriod ? 'طوال الفترة' : document.getElementById('timeFrom').value,
-                time_to: isPeriod ? 'طوال الفترة' : document.getElementById('timeTo').value,
-                substitute_doctor: document.getElementById('substituteDoctor').value || '-',
-                notes: document.getElementById('notes').value || '-',
-                created_by_name: currentUser ? currentUser.name : 'مستخدم',
-                created_at: editId ? undefined : new Date().toISOString()
-            };
-
-            if (editId) delete absencePayload.created_at;
-
             if (client) {
-                if (editId) {
-                    await client.from('doctor_absences').update(absencePayload).eq('id', editId);
-                    await createLog('تعديل طلب', `تم تعديل بيانات إجراء (${absencePayload.entry_type}) للطبيب (${absencePayload.doctor_name})`);
-                } else {
-                    const { error } = await client.from('doctor_absences').insert([absencePayload]);
-                    if (error) {
-                        alert("⚠️ فشل الحفظ أونلاين: " + error.message);
-                        return;
+                try {
+                    if (editId) {
+                        const singlePayload = { ...recordsToSave[0] };
+                        delete singlePayload.created_at;
+
+                        const { error } = await client.from('doctor_absences').update(singlePayload).eq('id', editId);
+                        if (error) throw error;
+
+                        await createLog('تعديل طلب', `تم تعديل بيانات إجراء (${singlePayload.entry_type}) للطبيب (${singlePayload.doctor_name}) - ${singlePayload.branch}`);
+                    } else {
+                        const { error } = await client.from('doctor_absences').insert(recordsToSave);
+                        if (error) throw error;
+
+                        const branchSummary = selectedBranchesList.join(' و ');
+                        await createLog('إضافة طلب', `تم تسجيل (${entryTypeVal}) جديد للطبيب (${doctorNameVal}) في (${branchSummary}) بمواعيد مخصصة`);
+                        
+                        const notifText = `📢 تم تسجيل (${entryTypeVal}) جديد للطبيب (${doctorNameVal}) في (${branchSummary}) بواسطة (${currentUser.name})`;
+                        await addNotification(notifText);
                     }
-                    const detailText = isPeriod ? `من ${absencePayload.date} إلى ${absencePayload.end_date}` : `بتاريخ ${absencePayload.date}`;
-                    await createLog('إضافة طلب', `تم تسجيل (${absencePayload.entry_type}) جديد للطبيب (${absencePayload.doctor_name}) - ${absencePayload.branch} (${detailText})`);
-                    
-                    const notifText = `📢 تم تسجيل (${absencePayload.entry_type}) جديد للطبيب (${absencePayload.doctor_name}) - ${absencePayload.branch} بواسطة (${currentUser.name})`;
-                    await addNotification(notifText);
+                } catch (err) {
+                    console.error("Supabase Save Error:", err);
+                    alert("⚠️ فشل الحفظ في قاعدة البيانات: " + (err.message || err));
+                    return;
                 }
             }
+
             fetchAbsences();
             resetAbsenceForm();
         });
@@ -823,7 +945,6 @@
             fetchAbsences();
         }
 
-        // 🔍 دالة الفلترة الذكية للجدول الرئيسي
         function filterTable() {
             const rawQuery = document.getElementById('searchInput').value.trim();
             const query = rawQuery.toLowerCase();
@@ -869,7 +990,10 @@
                 const createdTime = item.createdTimestamp || now;
                 const elapsedSeconds = (now - createdTime) / 1000;
 
-                if (currentUser.role === 'callcenter' || currentUser.role === 'viewer') {
+                // 💡 استثناء المدير والمشرف من الانتظار، وعرض الطلبات لهم فوراً
+                if (currentUser.role === 'admin' || currentUser.role === 'subadmin') {
+                    // عرض مباشر دون أي تأخير
+                } else if (currentUser.role === 'callcenter' || currentUser.role === 'viewer') {
                     if (elapsedSeconds < 360) {
                         return false;
                     }
@@ -882,114 +1006,173 @@
             });
 
             if (currentData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" class="p-8 text-gray-500 font-bold text-lg">لا توجد حركات أو اعتذارات مسجلة حتى الآن</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-gray-500 font-bold text-lg">لا توجد حركات أو اعتذارات مسجلة حتى الآن</td></tr>`;
                 return;
             }
 
             currentData.forEach((item, index) => {
-                const tr = document.createElement('tr');
-                tr.className = index % 2 === 0 ? 'bg-white hover:bg-amber-50/60 transition duration-150' : 'bg-slate-50/70 hover:bg-amber-50/60 transition duration-150';
+                const isExpanded = expandedRows.has(item.id);
 
-                const canEdit = (currentUser.role === 'admin' || currentUser.role === 'subadmin');
-                const createdTime = item.createdTimestamp || now;
-                const elapsedSeconds = (now - createdTime) / 1000;
-                const canEditorDelete = (elapsedSeconds <= 360);
-                const canDelete = (currentUser.role === 'admin' || currentUser.role === 'subadmin') || (currentUser.role === 'editor' && canEditorDelete);
+                const trMain = document.createElement('tr');
+                trMain.className = (index % 2 === 0 ? 'bg-white hover:bg-amber-50/50' : 'bg-slate-50/80 hover:bg-amber-50/50') + ' transition cursor-pointer';
+                trMain.onclick = (e) => {
+                    if (e.target.closest('button') || e.target.closest('input')) return;
+                    toggleRowDetails(item.id);
+                };
 
-                let actionButtons = '';
-                if (canEdit || canDelete) {
-                    let editBtnHTML = canEdit ? `<button onclick="editAbsence(${item.id})" class="bg-blue-50 hover:bg-blue-100 text-blue-600 p-1.5 rounded-lg border border-blue-200 transition shadow-sm font-black" title="تعديل">✏️</button>` : '';
-                    let deleteBtnHTML = canDelete ? `<button onclick="deleteItem(${item.id})" class="bg-red-50 hover:bg-red-100 text-red-600 p-1.5 rounded-lg border border-red-200 transition shadow-sm font-black" title="حذف">❌</button>` : '';
+                const cellBgClass = entryTypeCellStyles[item.entryType] || 'border-l border-gray-200 font-bold text-slate-800';
+
+                const dateDisplay = (item.entryType === 'اعتذار فترة' && item.endDate)
+                    ? `<span class="text-purple-950 font-black">من ${item.date} إلى ${item.endDate}</span>`
+                    : item.date;
+
+                let quickStatusBadge = '';
+                if (item.ccExecuted) {
+                    quickStatusBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full text-xs font-black">✅ تم التنفيذ</span>`;
+                } else if (item.ccSeen) {
+                    quickStatusBadge = `<span class="bg-blue-100 text-blue-800 border border-blue-300 px-2.5 py-0.5 rounded-full text-xs font-black">👁️ تمت الرؤية</span>`;
+                } else {
+                    quickStatusBadge = `<span class="bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-0.5 rounded-full text-xs font-bold">بانتظار الإجراء</span>`;
+                }
+
+                trMain.innerHTML = `
+                    <td class="py-3.5 px-3 border-l border-gray-200 font-black text-slate-700">${index + 1}</td>
+                    
+                    <td class="py-3.5 px-3 text-center text-sm ${cellBgClass}">
+                        ${item.entryType}
+                    </td>
+
+                    <td class="py-3.5 px-3 border-l border-gray-200 font-black text-blue-950 text-base">${item.doctorName}</td>
+                    <td class="py-3.5 px-3 border-l border-gray-200 font-bold">${renderBranchBadges(item.branch)}</td>
+                    <td class="py-3.5 px-3 border-l border-gray-200 font-bold text-slate-800">${dateDisplay}</td>
+                    <td class="py-3.5 px-3 border-l border-gray-200 font-bold">${quickStatusBadge}</td>
+                    
+                    <td class="py-3.5 px-3 no-print">
+                        <button type="button" onclick="toggleRowDetails(${item.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition border shadow-sm ${isExpanded ? 'bg-blue-900 text-white border-blue-950' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'}">
+                            <span>${isExpanded ? 'إخفاء' : 'التفاصيل'}</span>
+                            <span class="text-sm transform transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}">▼</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(trMain);
+
+                if (isExpanded) {
+                    const trDetail = document.createElement('tr');
+                    trDetail.className = "bg-gradient-to-b from-blue-50/70 to-slate-100/90 border-b-2 border-blue-900/30";
+
+                    const canEdit = (currentUser.role === 'admin' || currentUser.role === 'subadmin');
+                    const createdTime = item.createdTimestamp || now;
+                    const elapsedSeconds = (now - createdTime) / 1000;
+                    const canEditorDelete = (elapsedSeconds <= 360);
+                    const canDelete = (currentUser.role === 'admin' || currentUser.role === 'subadmin') || (currentUser.role === 'editor' && canEditorDelete);
+
+                    let editBtnHTML = canEdit ? `<button onclick="editAbsence(${item.id})" class="bg-blue-900 hover:bg-blue-950 text-white px-3.5 py-2 rounded-xl font-black text-sm shadow transition flex items-center gap-1.5"><span>✏️</span><span>تعديل الطلب</span></button>` : '';
+                    let deleteBtnHTML = canDelete ? `<button onclick="deleteItem(${item.id})" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3.5 py-2 rounded-xl font-black text-sm shadow-sm transition flex items-center gap-1.5"><span>❌</span><span>حذف</span></button>` : '';
 
                     let deleteTimerBadge = '';
                     if (currentUser.role === 'editor' && canEditorDelete) {
                         const remainingDeleteSec = Math.max(0, Math.ceil(360 - elapsedSeconds));
                         const mins = Math.floor(remainingDeleteSec / 60);
                         const secs = remainingDeleteSec % 60;
-                        deleteTimerBadge = `<span class="text-[10px] text-red-600 font-bold block mt-0.5">متاح للحذف (${mins}:${secs < 10 ? '0' : ''}${secs})</span>`;
+                        deleteTimerBadge = `<span class="text-xs text-red-600 font-extrabold block">متاح للحذف (${mins}:${secs < 10 ? '0' : ''}${secs})</span>`;
                     }
 
-                    actionButtons = `
-                        <td class="py-3 px-2 no-print">
-                            <div class="flex justify-center gap-1.5 items-center">
-                                ${editBtnHTML}
-                                ${deleteBtnHTML}
+                    const isCC = currentUser.role === 'callcenter' || currentUser.role === 'admin' || currentUser.role === 'subadmin';
+                    const isExecutedDisabled = (!isCC || item.ccExecuted || !item.ccSeen);
+
+                    let seenBadgeHTML = item.ccSeen ? `<span class="text-xs text-blue-900 font-bold bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200">👁️ رُئي بواسطة: ${item.ccSeenBy}</span>` : '';
+                    let executedBadgeHTML = item.ccExecuted ? `<span class="text-xs text-emerald-900 font-bold bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200">✅ نُفذ بواسطة: ${item.ccExecutedBy}</span>` : '';
+                    
+                    let timerBadge = '';
+                    if (item.ccExecuted && item.ccExecutedTimestamp) {
+                        const remaining = Math.max(0, Math.ceil(60 - ((now - item.ccExecutedTimestamp) / 1000)));
+                        timerBadge = `<span class="text-xs text-red-600 font-black animate-pulse bg-red-100 px-2.5 py-1 rounded-lg border border-red-300">⏱️ يختفي من الجدول خلال ${remaining} ثانية</span>`;
+                    }
+
+                    let timingDisplay = '';
+                    if (item.entryType === 'اعتذار فترة') {
+                        timingDisplay = `<span class="text-purple-950 font-black text-sm">طوال الفترة المحددة</span>`;
+                    } else {
+                        timingDisplay = `من <span class="text-blue-950 font-black text-sm">${item.timeFrom}</span> إلى <span class="text-blue-950 font-black text-sm">${item.timeTo}</span> (يوم <span class="text-slate-900 font-black">${item.day}</span>)`;
+                    }
+
+                    const entryTimeFormatted = item.created_at ? new Date(item.created_at).toLocaleString('en-US', {
+                        year: 'numeric', month: '2-digit', day: '2-digit',
+                        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+                    }) : '-';
+
+                    trDetail.innerHTML = `
+                        <td colspan="7" class="p-5 text-right">
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-b pb-4 text-sm font-bold text-slate-800">
+                                    
+                                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                        <span class="text-xs font-bold text-gray-500 block mb-1">نوع الخدمة والعيادة:</span>
+                                        <div class="text-base">${renderClinicBadges(item.clinic, item.examType)}</div>
+                                    </div>
+
+                                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                        <span class="text-xs font-bold text-gray-500 block mb-1">المواعيد وساعات التواجد:</span>
+                                        <div class="text-slate-900">${timingDisplay}</div>
+                                    </div>
+
+                                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                        <span class="text-xs font-bold text-gray-500 block mb-1">الطبيب البديل:</span>
+                                        <div class="text-base font-black text-blue-950">${item.substituteDoctor && item.substituteDoctor !== '-' ? item.substituteDoctor : 'لا يوجد بديل'}</div>
+                                    </div>
+
+                                    <div class="md:col-span-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                        <span class="text-xs font-bold text-gray-500 block mb-1">الملاحظات وإجراءات المتابعة:</span>
+                                        <div class="text-base font-black text-slate-900">${item.notes && item.notes !== '-' ? item.notes : '<span class="text-gray-400 font-normal">لا توجد ملاحظات مسجلة</span>'}</div>
+                                    </div>
+
+                                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                        <span class="text-xs font-bold text-gray-500 block mb-1">بيانات التسجيل بالنظام:</span>
+                                        <div class="text-xs text-slate-700">سُجل بواسطة اليوزر: <span class="font-black text-blue-950">${item.created_by_name || 'مستخدم'}</span></div>
+                                        <div class="text-xs font-mono text-slate-600 dir-ltr text-right mt-1 font-bold">${entryTimeFormatted}</div>
+                                    </div>
+
+                                </div>
+
+                                <div class="flex flex-wrap justify-between items-center gap-3 pt-1 no-print">
+                                    
+                                    <div class="flex flex-wrap items-center gap-2.5">
+                                        <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-xl border border-slate-200 shadow-inner">
+                                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-black text-blue-900 bg-white px-3.5 py-2 rounded-lg border border-blue-200 shadow-sm hover:bg-blue-50 transition">
+                                                <input type="checkbox" onchange="toggleCallCenterSeen(${item.id})" ${item.ccSeen ? 'checked disabled' : (!isCC ? 'disabled' : '')} class="w-4 h-4 accent-blue-600 rounded">
+                                                <span>تم الرؤية</span>
+                                            </label>
+
+                                            <label class="inline-flex items-center gap-1.5 select-none text-xs font-black ${!item.ccSeen ? 'text-gray-400 bg-gray-50 opacity-60 border border-gray-200' : 'text-emerald-900 bg-white border border-emerald-200 shadow-sm hover:bg-emerald-50 cursor-pointer'} px-3.5 py-2 rounded-lg transition">
+                                                <input type="checkbox" onchange="toggleCallCenterExecuted(${item.id})" ${item.ccExecuted ? 'checked disabled' : (isExecutedDisabled ? 'disabled' : '')} class="w-4 h-4 accent-emerald-600 rounded ${!item.ccSeen ? 'cursor-not-allowed' : 'cursor-pointer'}">
+                                                <span>تم التنفيذ</span>
+                                            </label>
+                                        </div>
+
+                                        <button onclick="copyWhatsAppText('${item.doctorName}', '${item.entryType}', '${item.clinic}', '${item.branch}', '${item.date}', '${item.endDate || ''}', '${item.day}', '${item.timeFrom}', '${item.timeTo}', '${item.substituteDoctor}', '${item.notes}')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow transition" title="نسخ رسالة منسقة للواتساب">
+                                            <span>📱</span>
+                                            <span>مشاركة عبر الواتساب</span>
+                                        </button>
+
+                                        ${seenBadgeHTML}
+                                        ${executedBadgeHTML}
+                                        ${timerBadge}
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        ${editBtnHTML}
+                                        ${deleteBtnHTML}
+                                        ${deleteTimerBadge}
+                                    </div>
+
+                                </div>
+
                             </div>
-                            ${deleteTimerBadge}
                         </td>
                     `;
+                    tbody.appendChild(trDetail);
                 }
-
-                const isCC = currentUser.role === 'callcenter' || currentUser.role === 'admin' || currentUser.role === 'subadmin';
-
-                let seenBadgeHTML = item.ccSeen ? `<div class="text-[10px] text-blue-700 font-bold mt-1">👁️ رؤية: ${item.ccSeenBy}</div>` : '';
-                let executedBadgeHTML = item.ccExecuted ? `<div class="text-[10px] text-emerald-700 font-bold mt-0.5">✅ تنفيذ: ${item.ccExecutedBy}</div>` : '';
-                
-                let timerBadge = '';
-                if (item.ccExecuted && item.ccExecutedTimestamp) {
-                    const remaining = Math.max(0, Math.ceil(60 - ((now - item.ccExecutedTimestamp) / 1000)));
-                    timerBadge = `<div class="text-[11px] text-red-600 font-extrabold animate-pulse mt-0.5">⏱️ يختفي خلال ${remaining} ثانية</div>`;
-                }
-
-                const dateDisplay = (item.entryType === 'اعتذار فترة' && item.endDate)
-                    ? `<span class="text-purple-900 font-black">من ${item.date}<br>إلى ${item.endDate}</span>`
-                    : item.date;
-
-                const isExecutedDisabled = (!isCC || item.ccExecuted || !item.ccSeen);
-                const cellBgClass = entryTypeCellStyles[item.entryType] || 'border-l border-gray-200 font-bold text-slate-800';
-
-                tr.innerHTML = `
-                    <td class="py-3 px-2 border-l border-gray-200 font-black text-slate-700">${index + 1}</td>
-                    <td class="py-3 px-3 text-center text-sm ${cellBgClass}">
-                        ${item.entryType}
-                    </td>
-
-                    <td class="py-3 px-2 border-l border-gray-200 font-black text-red-600 bg-red-50/30">${item.doctorName}</td>
-                    <td class="py-3 px-2 border-l border-gray-200 font-bold">${renderClinicBadges(item.clinic, item.examType)}</td>
-                    <td class="py-3 px-2 border-l border-gray-200 font-bold">${renderBranchBadges(item.branch)}</td>
-                    <td class="py-3 px-2 border-l border-gray-200 font-bold">${dateDisplay}</td>
-                    <td class="py-3 px-2 border-l border-gray-200 font-bold text-slate-700">${item.day}</td>
-                    <td class="py-3 px-2 border-l border-gray-200 font-bold text-slate-700">${item.timeFrom}</td>
-                    <td class="py-3 px-2 border-l border-gray-200 font-bold text-slate-700">${item.timeTo}</td>
-                    <td class="py-3 px-2 border-l border-gray-200 font-black text-red-600 bg-red-50/30">${item.substituteDoctor}</td>
-                    
-                    <td class="py-2.5 px-3 border-l border-gray-200 text-right min-w-[240px]">
-                        <!-- الملاحظات كاملة وبدون قص -->
-                        <div class="text-xs font-bold text-gray-700 mb-2 leading-snug">
-                            ${(item.notes && item.notes !== '-') ? `📝 <span class="text-gray-900 font-extrabold">${item.notes}</span>` : '<span class="text-gray-400 font-normal italic">لا توجد ملاحظات</span>'}
-                        </div>
-
-                        <!-- شريط الإجراءات والواتساب الموحد -->
-                        <div class="flex flex-col gap-1.5 no-print">
-                            <div class="flex items-center justify-between gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 shadow-inner">
-                                <!-- تم الرؤية -->
-                                <label class="inline-flex items-center gap-1 cursor-pointer select-none text-[11px] font-black text-blue-900 bg-white px-2 py-1 rounded-lg border border-blue-200 shadow-sm hover:bg-blue-50 transition">
-                                    <input type="checkbox" onchange="toggleCallCenterSeen(${item.id})" ${item.ccSeen ? 'checked disabled' : (!isCC ? 'disabled' : '')} class="w-3.5 h-3.5 accent-blue-600 rounded">
-                                    <span>تم الرؤية</span>
-                                </label>
-
-                                <!-- تم التنفيذ -->
-                                <label class="inline-flex items-center gap-1 select-none text-[11px] font-black ${!item.ccSeen ? 'text-gray-400 bg-gray-50 opacity-60 border border-gray-200' : 'text-emerald-900 bg-white border border-emerald-200 shadow-sm hover:bg-emerald-50 cursor-pointer'} px-2 py-1 rounded-lg transition">
-                                    <input type="checkbox" onchange="toggleCallCenterExecuted(${item.id})" ${item.ccExecuted ? 'checked disabled' : (isExecutedDisabled ? 'disabled' : '')} class="w-3.5 h-3.5 accent-emerald-600 rounded ${!item.ccSeen ? 'cursor-not-allowed' : 'cursor-pointer'}">
-                                    <span>تم التنفيذ</span>
-                                </label>
-
-                                <!-- زر الواتساب -->
-                                <button onclick="copyWhatsAppText('${item.doctorName}', '${item.entryType}', '${item.clinic}', '${item.branch}', '${item.date}', '${item.endDate || ''}', '${item.day}', '${item.timeFrom}', '${item.timeTo}', '${item.substituteDoctor}', '${item.notes}')" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-black px-2.5 py-1 rounded-lg shadow transition" title="نسخ رسالة منسقة للواتساب">
-                                    <span>📱</span>
-                                    <span>واتساب</span>
-                                </button>
-                            </div>
-                            
-                            ${seenBadgeHTML}
-                            ${executedBadgeHTML}
-                            ${timerBadge}
-                        </div>
-                    </td>
-
-                    ${actionButtons}
-                `;
-                tbody.appendChild(tr);
             });
         }
 
@@ -999,13 +1182,11 @@
             const item = absences.find(a => a.id === id);
             if (!item) return;
 
-            document.getElementById('editingAbsenceId').value = item.id;
+            document.getElementById('editingAbsenceId').value = id;
             document.getElementById('entryType').value = item.entryType || 'اعتذار';
-            handleEntryTypeChange();
 
             document.getElementById('doctorName').value = item.doctorName;
 
-            // 1. ضبط شارات العيادات
             if (item.clinic && item.clinic !== '-') {
                 selectedClinicsList = item.clinic.split(/[،,]/).map(c => c.trim()).filter(Boolean);
                 renderSelectedClinicTags();
@@ -1016,7 +1197,6 @@
                 updateExamTypeContainerState();
             }
 
-            // 2. ضبط شارات الفحوصات
             if (item.examType && item.examType !== '-') {
                 selectedExamsList = item.examType.split(', ').map(v => v.trim()).filter(Boolean);
                 renderSelectedExamTags();
@@ -1025,23 +1205,23 @@
                 renderSelectedExamTags();
             }
 
-            // 3. ضبط شارات الفروع
-            if (item.branch && item.branch !== '-') {
-                selectedBranchesList = item.branch.split(/[،,]/).map(b => b.trim()).filter(Boolean);
-                renderSelectedBranchTags();
-            } else {
-                selectedBranchesList = [];
-                renderSelectedBranchTags();
-            }
+            selectedBranchesList = [item.branch];
+            branchSchedulesData = {};
+            branchSchedulesData[item.branch] = {
+                date: item.date || '',
+                endDate: item.endDate || '',
+                day: item.day || '',
+                timeFrom: item.timeFrom || '',
+                timeTo: item.timeTo || ''
+            };
 
-            document.getElementById('date').value = item.date;
-            if (item.endDate) document.getElementById('endDate').value = item.endDate;
-            document.getElementById('day').value = item.day;
-            document.getElementById('timeFrom').value = item.timeFrom;
-            document.getElementById('timeTo').value = item.timeTo;
+            renderSelectedBranchTags();
+            renderBranchSchedules();
+
             document.getElementById('substituteDoctor').value = item.substituteDoctor === '-' ? '' : item.substituteDoctor;
             document.getElementById('notes').value = item.notes === '-' ? '' : item.notes;
 
+            document.getElementById('editAlertNotice').classList.remove('hidden');
             document.getElementById('absenceFormTitle').innerHTML = '✏️ تعديل بيانات الطلب';
             document.getElementById('absenceSubmitBtn').innerText = 'تحديث التعديلات';
             document.getElementById('absenceCancelBtn').classList.remove('hidden');
@@ -1053,23 +1233,25 @@
             document.getElementById('editingAbsenceId').value = '';
             document.getElementById('entryType').value = 'اعتذار';
             
+            document.getElementById('editAlertNotice').classList.add('hidden');
+
             selectedClinicsList = [];
             renderSelectedClinicTags();
             updateExamTypeContainerState();
 
             selectedBranchesList = [];
+            branchSchedulesData = {};
             renderSelectedBranchTags();
+            renderBranchSchedules();
 
             selectedExamsList = [];
             renderSelectedExamTags();
 
-            handleEntryTypeChange();
             document.getElementById('absenceFormTitle').innerHTML = '➕ إضافة طلب / إجراء جديد';
             document.getElementById('absenceSubmitBtn').innerText = 'حفظ البيانات';
             document.getElementById('absenceCancelBtn').classList.add('hidden');
         }
 
-        // دالة الحذف وتحديث الإشعارات المرتبطة للطبيب
         async function deleteItem(id) {
             const target = absences.find(a => a.id === id);
             if (!target) return;
@@ -1099,7 +1281,6 @@
             }
         }
 
-        // دالة تفريغ الكل وتفريغ الإشعارات (للأدمن فقط)
         async function clearAllData() {
             if (currentUser.role !== 'admin') return;
             if (confirm('تنبيه للمدير: هل تريد مسح جميع البيانات والإشعارات؟')) {
@@ -1108,15 +1289,10 @@
                     await client.from('doctor_absences').delete().neq('id', 0);
                     await client.from('notifications').delete().neq('id', 0);
                 }
-                await createLog('مسح الكل', 'قام المدير بمسح الجداول والإشعارات بالكامل');
+                await createLog('مسح الكل', `قام المدير (${currentUser.name}) بمسح الجداول والإشعارات بالكامل`);
                 fetchAbsences();
                 fetchNotifications();
             }
-        }
-
-        function updateDay() {
-            const d = document.getElementById('date').value;
-            if (d) document.getElementById('day').value = daysArabic[new Date(d).getDay()];
         }
 
         async function fetchNotifications() {
@@ -1138,7 +1314,7 @@
             list.innerHTML = notifications.length === 0 ? '<div class="p-3 text-center text-gray-400 font-bold">لا توجد إشعارات حالياً</div>' : '';
             notifications.forEach(n => {
                 const item = document.createElement('div');
-                item.className = `p-2.5 rounded-lg border-b ${n.is_read ? 'bg-white text-gray-600' : 'bg-red-50 text-gray-900 font-bold'}`;
+                item.className = `p-2.5 rounded-lg border-b ${n.is_read ? 'bg-white text-gray-600' : 'bg-blue-50 text-blue-950 font-bold'}`;
                 item.innerHTML = `<div class="flex justify-between"><span>${n.text}</span><span class="text-[10px] text-gray-400">${new Date(n.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></div>`;
                 list.appendChild(item);
             });
