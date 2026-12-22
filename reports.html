@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تقارير وإحصائيات الاعتذارات</title>
+    <title>تقارير وإحصائيات الاعتذارات - المستشفى الوطني للعيون</title>
+    <!-- 🌐 أيقونة الموقع في تابة المتصفح -->
+    <link rel="icon" type="image/png" href="assets/logo1.png">
 
     <!-- المكتبات الأساسية -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -34,7 +36,7 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen p-2 md:p-4">
+<body class="bg-slate-100 min-h-screen p-2 md:p-4">
 
     <!-- حاوية الإشعارات المنبثقة الفورية -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
@@ -43,75 +45,88 @@
         
         <!-- هيدر رسمي يظهر في الطباعة فقط -->
         <div class="hidden print:block text-center border-b-2 border-black pb-3 mb-4">
-            <h1 class="text-2xl font-black text-black">تقرير اعتذارات وإجراءات الأطباء الرسمي</h1>
+            <h1 class="text-2xl font-black text-black">المستشفى الوطني للعيون - تقرير اعتذارات وإجراءات الأطباء الرسمي</h1>
             <p id="printMetaInfo" class="text-xs font-bold text-gray-700 mt-1"></p>
         </div>
 
         <!-- الشريط العلوي للشاشة -->
-        <div class="bg-white p-4 md:p-5 rounded-xl shadow-md border-t-4 border-gray-800 flex justify-between items-center no-print">
-            <div>
-                <h1 class="text-2xl md:text-3xl font-black text-gray-900">📊 تقارير وإحصائيات الاعتذارات والطلبات</h1>
-                <p class="text-gray-600 text-xs font-bold mt-1">Made By Abdallah - IT Department</p>
+        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-md border-t-4 border-blue-900 flex justify-between items-center no-print">
+            <div class="flex items-center gap-3">
+                <img src="assets/logo.png" alt="WEH Logo" class="w-12 h-12 object-contain bg-white p-1 rounded-xl border border-blue-200 shadow-sm" onerror="this.outerHTML='<div class=\'w-12 h-12 bg-blue-50 text-blue-900 border border-blue-200 rounded-xl flex items-center justify-center text-2xl font-black shadow-inner\'>📊</div>'">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black text-blue-950">تقارير وإحصائيات الاعتذارات والطلبات</h1>
+                    <p class="text-gray-600 text-xs font-bold mt-0.5">Made by Eng.Abdallah - IT Department</p>
+                </div>
             </div>
             <div class="flex items-center gap-3">
                 <div class="text-right">
                     <p class="text-xs text-gray-500 font-bold">مرحباً بك،</p>
-                    <p id="currentUserDisplay" class="text-sm font-black text-gray-900"></p>
+                    <p id="currentUserDisplay" class="text-sm font-black text-slate-900"></p>
                 </div>
-                <button onclick="logout()" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg transition">خروج 🚪</button>
+                <button onclick="logout()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg transition">خروج 🚪</button>
             </div>
         </div>
 
-        <!-- أزرار التنقل بين الصفحات -->
-        <div class="flex gap-2 border-b border-gray-300 pb-2 no-print overflow-x-auto">
-            <a href="index.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow">📋 جدول الاعتذارات والطلبات</a>
-            <a href="reports.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-gray-900 text-white shadow">📊 التقارير والإحصائيات</a>
-            <a id="navUsersBtn" href="users.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">👥 إدارة المستخدمين</a>
-            <a id="navLogsBtn" href="logs.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">📜 سجل العمليات (Logs)</a>
+        <!-- أزرار التنقل بين الصفحات (تخفى تماماً عن حسابات الاستقبال / الطبيب viewer) -->
+        <div id="navBarContainer" class="flex gap-2 border-b border-gray-300 pb-2 no-print overflow-x-auto">
+            <a href="index.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-slate-200 shadow">📋 جدول الاعتذارات والطلبات</a>
+            <a href="reports.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow">📊 التقارير والإحصائيات</a>
+            <a id="navUsersBtn" href="users.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-slate-200 shadow hidden">👥 إدارة المستخدمين</a>
+            <a id="navLogsBtn" href="logs.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-slate-200 shadow hidden">📜 سجل العمليات (Logs)</a>
         </div>
 
-        <!-- أشرطة الفلترة والبحث السريع والفلترة بنطاق التواريخ -->
-        <div class="bg-white p-4 rounded-xl shadow-md space-y-3 no-print">
+        <!-- أشرطة الفلترة والبحث السريع والفلترة المزدوجة -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4 no-print">
+            
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div class="md:col-span-2">
-                    <label class="block text-xs font-bold text-gray-600 mb-1">🔍 بحث نصي وبالمواعيد (مثال: 9/9 أو 2026-09-09):</label>
-                    <input type="text" id="searchInput" onkeyup="filterReport()" placeholder="بحث باسم الطبيب، البديل، الفرع، الملاحظات، أو تاريخ إدخال محدد (9/9)..." class="w-full border border-gray-400 rounded-lg p-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-gray-800">
+                    <label class="block text-xs font-black text-slate-800 mb-1">🔍 بحث فوري (اسم الطبيب، البديل، الفرع، أو تاريخ محدد مثل 20/10 أو 1/11):</label>
+                    <input type="text" id="searchInput" onkeyup="filterReport()" placeholder="اكتب للبحث الفوري..." class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">📅 من تاريخ الإدخال:</label>
-                    <input type="date" id="reportDateFrom" onchange="filterReport()" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-gray-800">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">📅 سُجل من تاريخ الإدخال:</label>
+                    <input type="date" id="createdDateFrom" onchange="filterReport()" class="w-full border border-gray-400 rounded-lg p-2.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-700 bg-white">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">📅 إلى تاريخ الإدخال:</label>
-                    <input type="date" id="reportDateTo" onchange="filterReport()" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-gray-800">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">📅 سُجل إلى تاريخ الإدخال:</label>
+                    <input type="date" id="createdDateTo" onchange="filterReport()" class="w-full border border-gray-400 rounded-lg p-2.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-700 bg-white">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                    <label class="block text-xs font-black text-purple-950 mb-1">🩺 طبيب معتذر من تاريخ:</label>
+                    <input type="date" id="absenceDateFrom" onchange="filterReport()" class="w-full border border-gray-400 rounded-lg p-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-purple-700 bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-purple-950 mb-1">🩺 طبيب معتذر إلى تاريخ:</label>
+                    <input type="date" id="absenceDateTo" onchange="filterReport()" class="w-full border border-gray-400 rounded-lg p-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-purple-700 bg-white">
                 </div>
             </div>
 
             <div class="flex flex-wrap justify-between items-center gap-2 border-t pt-3">
                 <div class="flex gap-2">
-                    <button onclick="resetReportFilters()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                        🧹 إعادة ضبط الفلاتر
+                    <button onclick="resetReportFilters()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        🧹 إعادة ضبط جميع الفلاتر
                     </button>
-                    <button onclick="loadReportData()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                    <button onclick="loadReportData()" class="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
                         <span>🔄</span>
                         <span>تحديث</span>
                     </button>
                 </div>
 
                 <div class="flex gap-2">
-                    <!-- زر تصدير التقرير لملف Excel منسق -->
                     <button onclick="exportReportToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow">
                         <span>📊</span>
                         <span>تصدير Excel (جدول)</span>
                     </button>
 
-                    <!-- زر مسح كافة السجلات المفلترة (ظاهر للأدمن فقط) -->
-                    <button id="adminClearReportBtn" onclick="clearFilteredReportData()" class="bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-lg text-xs font-bold transition hidden flex items-center gap-1">
+                    <button id="adminClearReportBtn" onclick="clearFilteredReportData()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-4 py-2 rounded-lg text-xs font-bold transition hidden flex items-center gap-1">
                         <span>🗑️</span>
                         <span>مسح المفلتر</span>
                     </button>
 
-                    <button onclick="window.print()" class="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow">
+                    <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-950 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow">
                         <span>🖨️</span>
                         <span>طباعة التقرير</span>
                     </button>
@@ -121,43 +136,43 @@
 
         <!-- كروت إحصائيات التقرير -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 print-area">
-            <div class="bg-white p-4 rounded-xl shadow-md border-2 border-gray-800 flex justify-between items-center">
+            <div class="bg-white p-4 rounded-xl shadow-sm border-r-4 border-blue-900 flex justify-between items-center">
                 <div>
                     <p class="text-xs font-bold text-gray-600">إجمالي الاعتذارات في التقرير</p>
-                    <h3 id="statTotal" class="text-2xl font-black text-black mt-1">0</h3>
+                    <h3 id="statTotal" class="text-2xl font-black text-blue-950 mt-1">0</h3>
                 </div>
                 <span class="text-3xl text-gray-700">📄</span>
             </div>
-            <div class="bg-white p-4 rounded-xl shadow-md border-2 border-gray-800 flex justify-between items-center">
+            <div class="bg-white p-4 rounded-xl shadow-sm border-r-4 border-sky-600 flex justify-between items-center">
                 <div>
                     <p class="text-xs font-bold text-gray-600">أكثر طبيب اعتذاراً</p>
-                    <h3 id="statTopDoctor" class="text-base font-black text-black mt-1">-</h3>
+                    <h3 id="statTopDoctor" class="text-base font-black text-slate-900 mt-1">-</h3>
                 </div>
                 <span class="text-3xl text-gray-700">👨‍⚕️</span>
             </div>
-            <div class="bg-white p-4 rounded-xl shadow-md border-2 border-gray-800 flex justify-between items-center">
+            <div class="bg-white p-4 rounded-xl shadow-sm border-r-4 border-emerald-600 flex justify-between items-center">
                 <div>
                     <p class="text-xs font-bold text-gray-600">أكثر فرع به اعتذارات</p>
-                    <h3 id="statTopBranch" class="text-base font-black text-black mt-1">-</h3>
+                    <h3 id="statTopBranch" class="text-base font-black text-slate-900 mt-1">-</h3>
                 </div>
                 <span class="text-3xl text-gray-700">🏥</span>
             </div>
         </div>
 
-        <!-- جدول التقرير التفصيلي المطبوع بوضوح وبدون ألوان -->
-        <div class="bg-white rounded-xl shadow-lg overflow-hidden border-2 border-gray-800 w-full print-area">
-            <table class="w-full text-center border-collapse">
+        <!-- جدول التقرير التفصيلي -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-x-auto print-table border border-slate-300 w-full print-area">
+            <table class="w-full text-center border-collapse min-w-[1250px]">
                 <thead>
-                    <tr class="bg-gray-200 text-black text-sm font-black border-b-2 border-black">
-                        <th class="py-3 px-2 border-l border-gray-400">م</th>
-                        <th class="py-3 px-2 border-l border-gray-400">اسم الطبيب</th>
-                        <th class="py-3 px-2 border-l border-gray-400">مُدخل البيانات (اليوزر)</th>
-                        <th class="py-3 px-2 border-l border-gray-400">نوع الإجراء والعيادة</th>
-                        <th class="py-3 px-2 border-l border-gray-400">الفرع / الفروع</th>
-                        <th class="py-3 px-2 border-l border-gray-400">مدة اعتذار الطبيب</th>
-                        <th class="py-3 px-2 border-l border-gray-400">الطبيب البديل</th>
-                        <th class="py-3 px-2 border-l border-gray-400">ملاحظات</th>
-                        <th class="py-3 px-2 border-l border-gray-400">وقت وتاريخ إدخال النظام</th>
+                    <tr class="bg-slate-900 text-white text-sm font-black border-b-2 border-slate-950">
+                        <th class="py-3 px-2 border-l border-slate-700">م</th>
+                        <th class="py-3 px-2 border-l border-slate-700 text-blue-200">اسم الطبيب</th>
+                        <th class="py-3 px-2 border-l border-slate-700">مُدخل البيانات (اليوزر)</th>
+                        <th class="py-3 px-2 border-l border-slate-700">نوع الإجراء والعيادة</th>
+                        <th class="py-3 px-2 border-l border-slate-700">الفرع / الفروع</th>
+                        <th class="py-3 px-2 border-l border-slate-700">مدة اعتذار الطبيب</th>
+                        <th class="py-3 px-2 border-l border-slate-700 text-blue-200">الطبيب البديل</th>
+                        <th class="py-3 px-2 border-l border-slate-700">ملاحظات</th>
+                        <th class="py-3 px-2 border-l border-slate-700 text-blue-200">وقت وتاريخ إدخال النظام</th>
                         <th id="actionHeaderReport" class="py-3 px-2 no-print hidden">إجراءات</th>
                     </tr>
                 </thead>
@@ -172,12 +187,11 @@
     </div>
 
     <script>
-        // 🔒 السماح للأدمن ومساعد المدير والـ editor بدخول صفحة التقارير
-        const currentUser = checkAuth(['admin', 'subadmin', 'editor']);
+        // السماح للأدمن والمشرف ومدخل البيانات وطبيب الاستقبال (viewer) بدخول التقارير
+        const currentUser = checkAuth(['admin', 'subadmin', 'editor', 'viewer']);
         let rawReportData = [];
         let currentlyFilteredData = [];
 
-        // تحويل أي تاريخ إلى صيغة YYYY-MM-DD بالتوقيت المحلي بدقة
         function getLocalDateISO(dateInput) {
             if (!dateInput) return '';
             const d = new Date(dateInput);
@@ -188,7 +202,6 @@
             return `${year}-${month}-${day}`;
         }
 
-        // 🎯 مُحلل التواريخ الذكي والدقيق للبحث
         function parseDateQuery(q) {
             if (!q) return null;
             const clean = q.trim().replace(/-/g, '/');
@@ -219,9 +232,9 @@
             return null;
         }
 
-        function isCreatedOnDate(createdAt, parsedQuery) {
-            if (!createdAt || !parsedQuery) return false;
-            const d = new Date(createdAt);
+        function isDateMatching(dateVal, parsedQuery) {
+            if (!dateVal || !parsedQuery) return false;
+            const d = new Date(dateVal);
             if (isNaN(d.getTime())) return false;
 
             const day = d.getDate();
@@ -245,7 +258,11 @@
         function initReportsPage() {
             document.getElementById('currentUserDisplay').innerText = currentUser.name;
             
-            // تفعيل أزرار الأدمن الأساسي (حذف ومسح وإدارة مستخدمين)
+            // لو المستخدم طبيب استقبال (viewer)، نخفي عنه شريط التنقل بالكامل ليقتصر عرضه على التقارير فقط
+            if (currentUser.role === 'viewer') {
+                document.getElementById('navBarContainer').classList.add('hidden');
+            }
+
             if (currentUser.role === 'admin') {
                 document.getElementById('navUsersBtn').classList.remove('hidden');
                 document.getElementById('navLogsBtn').classList.remove('hidden');
@@ -255,7 +272,6 @@
                 document.getElementById('navLogsBtn').classList.remove('hidden');
             }
             
-            // كتابة تفاصيل الهيدر المطبوع بالإنجليزية
             const nowFormatted = new Date().toLocaleString('en-US', {
                 year: 'numeric', month: '2-digit', day: '2-digit',
                 hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
@@ -266,7 +282,6 @@
             setupRealtimeReports();
         }
 
-        // جلب البيانات أونلاين مباشرة من Supabase
         async function loadReportData() {
             const tbody = document.getElementById('reportTableBody');
             const client = getSupabase();
@@ -299,28 +314,32 @@
 
         function resetReportFilters() {
             document.getElementById('searchInput').value = '';
-            document.getElementById('reportDateFrom').value = '';
-            document.getElementById('reportDateTo').value = '';
+            document.getElementById('createdDateFrom').value = '';
+            document.getElementById('createdDateTo').value = '';
+            document.getElementById('absenceDateFrom').value = '';
+            document.getElementById('absenceDateTo').value = '';
             filterReport();
         }
 
-        // 🔍 دالة الفلترة الشاملة الذكية (نص + تاريخ محدد + نطاق زمني)
         function filterReport() {
             const rawQuery = document.getElementById('searchInput').value.trim();
             const query = rawQuery.toLowerCase();
-            const dateFrom = document.getElementById('reportDateFrom').value;
-            const dateTo = document.getElementById('reportDateTo').value;
 
-            // هل نص البحث عبارة عن تاريخ محدد (مثال 9/9)؟
+            const createdFrom = document.getElementById('createdDateFrom').value;
+            const createdTo = document.getElementById('createdDateTo').value;
+
+            const absenceFrom = document.getElementById('absenceDateFrom').value;
+            const absenceTo = document.getElementById('absenceDateTo').value;
+
             const parsedDate = parseDateQuery(rawQuery);
 
             currentlyFilteredData = rawReportData.filter(item => {
-                // 1. فحص خانة البحث النصية
                 let matchesSearch = true;
-
                 if (parsedDate) {
-                    // مطابقة دقيقة وصارمة لتاريخ إدخال الطلب بالنظام
-                    matchesSearch = isCreatedOnDate(item.created_at, parsedDate);
+                    const createdMatch = isDateMatching(item.created_at, parsedDate);
+                    const absenceStartMatch = isDateMatching(item.date, parsedDate);
+                    const absenceEndMatch = item.end_date ? isDateMatching(item.end_date, parsedDate) : false;
+                    matchesSearch = (createdMatch || absenceStartMatch || absenceEndMatch);
                 } else if (query) {
                     const docName = (item.doctor_name || '').toLowerCase();
                     const subDoc = (item.substitute_doctor || '').toLowerCase();
@@ -339,25 +358,25 @@
                     );
                 }
 
-                // 2. فحص النطاق الزمني (من تاريخ إلى تاريخ) بناءً على لحظة تسجيل وإدخال الطلب بالنظام
-                let matchesDateRange = true;
-                const creationDateISO = getLocalDateISO(item.created_at) || item.date;
+                let matchesCreatedRange = true;
+                const creationISO = getLocalDateISO(item.created_at);
+                if (createdFrom && creationISO && creationISO < createdFrom) matchesCreatedRange = false;
+                if (createdTo && creationISO && creationISO > createdTo) matchesCreatedRange = false;
 
-                if (dateFrom && creationDateISO < dateFrom) {
-                    matchesDateRange = false;
-                }
-                if (dateTo && creationDateISO > dateTo) {
-                    matchesDateRange = false;
-                }
+                let matchesAbsenceRange = true;
+                const absenceStart = item.date;
+                const absenceEnd = item.end_date || item.date;
 
-                return matchesSearch && matchesDateRange;
+                if (absenceFrom && absenceEnd < absenceFrom) matchesAbsenceRange = false;
+                if (absenceTo && absenceStart > absenceTo) matchesAbsenceRange = false;
+
+                return matchesSearch && matchesCreatedRange && matchesAbsenceRange;
             });
 
             renderReportTable(currentlyFilteredData);
             updateStats(currentlyFilteredData);
         }
 
-        // 📊 تصدير التقرير كجدول أكسيل منسق وملون ومباشر
         function exportReportToExcel() {
             if (currentlyFilteredData.length === 0) {
                 alert('لا توجد بيانات بجدول التقرير لتصديرها!');
@@ -386,13 +405,13 @@
                     <style>
                         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
                         table { border-collapse: collapse; width: 100%; direction: rtl; }
-                        th { background-color: #1e293b; color: #ffffff; font-weight: bold; border: 1px solid #000000; padding: 10px; text-align: center; }
+                        th { background-color: #0b1e38; color: #ffffff; font-weight: bold; border: 1px solid #000000; padding: 10px; text-align: center; }
                         td { border: 1px solid #000000; padding: 8px; text-align: center; vertical-align: middle; }
                         tr:nth-child(even) { background-color: #f8fafc; }
                     </style>
                 </head>
                 <body>
-                    <h2 style="text-align: center; margin-bottom: 15px;">تقرير اعتذارات وإجراءات الأطباء الرسمي</h2>
+                    <h2 style="text-align: center; margin-bottom: 15px;">المستشفى الوطني للعيون - تقرير اعتذارات وإجراءات الأطباء الرسمي</h2>
                     <table>
                         <thead>
                             <tr>
@@ -415,7 +434,6 @@
                     ? `من ${item.date} إلى ${item.end_date}`
                     : `${item.date} - من ${item.time_from || '-'} إلى ${item.time_to || '-'}`;
                 
-                // لحظة تسجيل الطلب الفعلية بالنظام بالإنجليزية
                 let systemEntryTime = item.created_at ? new Date(item.created_at).toLocaleString('en-US', {
                     year: 'numeric', month: '2-digit', day: '2-digit',
                     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
@@ -450,7 +468,7 @@
             `;
 
             const blob = new Blob([tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8' });
-            const fileName = `تقرير_الاعتذارات_${new Date().toISOString().split('T')[0]}.xls`;
+            const fileName = `WEH_Doctor_Absences_Report_${new Date().toISOString().split('T')[0]}.xls`;
 
             const link = document.createElement("a");
             if (link.download !== undefined) {
@@ -465,7 +483,6 @@
             showToast('📊 تم تصدير التقرير كجدول إكسيل منسق بنجاح!', 'success');
         }
 
-        // ❌ دالة حذف صف واحد من التقرير والداتا بيز (للأدمن فقط)
         async function deleteReportItem(id) {
             if (currentUser.role !== 'admin') return;
             const target = rawReportData.find(a => a.id === id);
@@ -489,7 +506,6 @@
             }
         }
 
-        // 🗑️ دالة مسح كافة البيانات المفلترة بالتقرير (للأدمن فقط)
         async function clearFilteredReportData() {
             if (currentUser.role !== 'admin') return;
             if (currentlyFilteredData.length === 0) {
@@ -515,7 +531,6 @@
             }
         }
 
-        // عرض سطور التقرير بدون ألوان ومزودة بزار الحذف للأدمن
         function renderReportTable(data) {
             const tbody = document.getElementById('reportTableBody');
             tbody.innerHTML = '';
@@ -524,13 +539,13 @@
 
             if (data.length === 0) {
                 const colSpan = isPageAdmin ? 10 : 9;
-                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-8 text-gray-500 font-bold text-base">لا توجد نتائج تطابق البحث أو الفلترة الحالية</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-8 text-gray-500 font-bold text-base">لا توجد نتائج تطابق الفلترة الحالية</td></tr>`;
                 return;
             }
 
             data.forEach((item, index) => {
                 const tr = document.createElement('tr');
-                tr.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+                tr.className = index % 2 === 0 ? 'bg-white' : 'bg-slate-50';
 
                 let durationText = '';
                 if (item.entry_type === 'اعتذار فترة' && item.end_date) {
@@ -539,7 +554,6 @@
                     durationText = `${item.date} (${item.day || ''}) - من ${item.time_from || '-'} إلى ${item.time_to || '-'}`;
                 }
 
-                // ⏰ وقت وتاريخ لحظة إدخال وتسجيل الطلب بالنظام بالإنجليزية
                 const systemEntryTime = item.created_at ? new Date(item.created_at).toLocaleString('en-US', {
                     year: 'numeric', month: '2-digit', day: '2-digit',
                     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
@@ -557,7 +571,7 @@
                 if (isPageAdmin) {
                     actionColHTML = `
                         <td class="py-3 px-2 no-print">
-                            <button onclick="deleteReportItem(${item.id})" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded-lg text-xs font-bold transition border border-red-300">
+                            <button onclick="deleteReportItem(${item.id})" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1 rounded-lg text-xs font-bold transition">
                                 ❌ حذف
                             </button>
                         </td>
@@ -565,15 +579,15 @@
                 }
 
                 tr.innerHTML = `
-                    <td class="py-3 px-2 border-l border-gray-300 font-black text-black">${index + 1}</td>
-                    <td class="py-3 px-2 border-l border-gray-300 font-extrabold text-black">${item.doctor_name || '-'}</td>
-                    <td class="py-3 px-2 border-l border-gray-300 font-bold text-black">${item.created_by_name || 'مستخدم'}</td>
-                    <td class="py-3 px-2 border-l border-gray-300 font-bold text-black">${item.entry_type || 'اعتذار'} - ${clinicText}</td>
-                    <td class="py-3 px-2 border-l border-gray-300 font-bold text-black">${renderBranchBadges(item.branch)}</td>
-                    <td class="py-3 px-2 border-l border-gray-300 font-semibold text-xs text-black">${durationText}</td>
-                    <td class="py-3 px-2 border-l border-gray-300 font-extrabold text-red-700 bg-red-50/20">${subDocDisplay}</td>
-                    <td class="py-3 px-2 border-l border-gray-300 font-semibold text-xs text-gray-800">${notesDisplay}</td>
-                    <td class="py-3 px-2 border-l border-gray-300 text-black font-mono text-xs dir-ltr font-bold">${systemEntryTime}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 font-black text-slate-800">${index + 1}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 font-extrabold text-blue-950">${item.doctor_name || '-'}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 font-bold text-slate-800">${item.created_by_name || 'مستخدم'}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 font-bold text-slate-800">${item.entry_type || 'اعتذار'} - ${clinicText}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 font-bold text-slate-800">${renderBranchBadges(item.branch)}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 font-semibold text-xs text-slate-900">${durationText}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 font-extrabold text-sky-900 bg-sky-50/40">${subDocDisplay}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 font-semibold text-xs text-slate-700">${notesDisplay}</td>
+                    <td class="py-3 px-2 border-l border-gray-300 text-blue-950 font-mono text-xs dir-ltr font-bold">${systemEntryTime}</td>
                     ${actionColHTML}
                 `;
                 tbody.appendChild(tr);
