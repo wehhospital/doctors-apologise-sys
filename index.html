@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>جدول اعتذارات وإجراءات الأطباء - المستشفى الوطني للعيون</title>
-    <!-- 🌐 أيقونة الموقع في تابة المتصفح -->
-    <link rel="icon" type="image/png" href="assets/logo1.png">
+    <link rel="icon" type="image/png" href="assets/logo.png">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
@@ -18,23 +17,21 @@
 </head>
 <body class="bg-slate-100 min-h-screen p-2 md:p-4">
 
-    <!-- حاوية الإشعارات المنبثقة الفورية -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
 
     <div class="w-full max-w-[99%] mx-auto space-y-4">
         
-        <!-- الشريط العلوي بثيم المستشفى الوطني للعيون -->
+        <!-- الشريط العلوي -->
         <div class="bg-white p-4 md:p-5 rounded-2xl shadow-md border-t-4 border-blue-900 flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
                 <img src="assets/logo.png" alt="WEH Logo" class="w-12 h-12 object-contain bg-white p-1 rounded-xl border border-blue-200 shadow-sm" onerror="this.outerHTML='<div class=\'w-12 h-12 bg-blue-50 text-blue-900 border border-blue-200 rounded-xl flex items-center justify-center text-2xl font-black shadow-inner\'>👁️</div>'">
                 <div>
-                    <h1 class="text-2xl md:text-3xl font-black text-blue-950">جدول إجراءات واعتذارات الأطباء</h1>
-                    <p class="text-gray-600 text-xs font-bold mt-0.5">Made by Eng.Abdallah - IT Department</p>
+                    <h1 id="mainPageTitle" class="text-2xl md:text-3xl font-black text-blue-950">جدول إجراءات واعتذارات الأطباء</h1>
+                    <p id="mainPageSubtitle" class="text-gray-600 text-xs font-bold mt-0.5">المستشفى الوطني للعيون (WEH) - نظام الإدارة اللحظي وتوثيق الطلبات</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-3 no-print">
-                <!-- جرس الإشعارات -->
                 <div id="notifContainer" class="relative">
                     <button onclick="toggleNotificationsMenu(event)" class="relative bg-slate-100 hover:bg-slate-200 p-2.5 rounded-xl border border-slate-300 transition text-xl flex items-center justify-center">
                         🔔
@@ -60,15 +57,16 @@
             </div>
         </div>
 
-        <!-- أزرار التنقل بين الصفحات -->
+        <!-- أزرار التنقل -->
         <div class="flex gap-2 border-b border-gray-300 pb-2 no-print overflow-x-auto">
             <a href="index.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow">📋 جدول الاعتذارات والطلبات</a>
             <a id="navReportsBtn" href="reports.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">📊 التقارير والإحصائيات</a>
             <a id="navUsersBtn" href="users.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">👥 إدارة المستخدمين</a>
             <a id="navLogsBtn" href="logs.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">📜 سجل العمليات (Logs)</a>
+            <a id="navSettingsBtn" href="settings.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-gray-200 shadow hidden">⚙️ الإعدادات</a>
         </div>
 
-        <!-- 📊 كروت الإحصائيات السريعة -->
+        <!-- كروت الإحصائيات -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
             <div class="bg-white p-3.5 rounded-xl shadow-sm border-r-4 border-blue-900 flex justify-between items-center">
                 <div>
@@ -93,115 +91,75 @@
             </div>
         </div>
 
-        <!-- استمارة إضافة / تعديل إجراء أو اعتذار -->
+        <!-- استمارة الإضافة والتعديل -->
         <div id="addFormSection" class="bg-white p-5 rounded-2xl shadow-md border border-slate-200 no-print">
             <h2 id="absenceFormTitle" class="text-xl font-black text-blue-950 mb-3 border-b pb-2">➕ إضافة طلب / إجراء جديد</h2>
             
             <div id="editAlertNotice" class="hidden mb-4 p-3 bg-amber-50 border-r-4 border-amber-500 rounded-xl flex items-center gap-2.5 text-amber-950 text-xs md:text-sm font-extrabold shadow-sm animate-pulse">
                 <span class="text-xl">⚠️</span>
-                <span>تنبيه هام: يرجى ضرورة إبلاغ قسم خدمة العملاء بأي تعديلات يتم إجراؤها على مواعيد أو طلبات الأطباء فوراً!</span>
+                <span id="editAlertNoticeText">تنبيه هام: يرجى ضرورة إبلاغ قسم خدمة العملاء بأي تعديلات يتم إجراؤها على مواعيد أو طلبات الأطباء فوراً!</span>
             </div>
 
             <form id="absenceForm" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <input type="hidden" id="editingAbsenceId">
 
-                <!-- نوع الإجراء / الطلب -->
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">نوع الإجراء / الطلب *</label>
-                    <select id="entryType" required onchange="handleEntryTypeChange()" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold outline-none bg-white focus:ring-2 focus:ring-blue-700">
-                        <option value="اعتذار" selected style="background-color: #fee2e2; color: #b91c1c; font-weight: bold;">🔴 اعتذار يومي</option>
-                        <option value="اعتذار فترة" style="background-color: #f3e8ff; color: #6b21a8; font-weight: bold;">🟣 اعتذار فترة (من يوم ليوم/شهر)</option>
-                        <option value="إضافة" style="background-color: #dcfce7; color: #15803d; font-weight: bold;">🟢 إضافة</option>
-                        <option value="تعديل" style="background-color: #fef3c7; color: #b45309; font-weight: bold;">🟠 تعديل</option>
-                    </select>
+                    <select id="entryType" required onchange="handleEntryTypeChange()" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold outline-none bg-white focus:ring-2 focus:ring-blue-700"></select>
                 </div>
 
-                <!-- اسم الطبيب مع الإكمال التلقائي الذكي -->
-                <div>
+                <div id="doctorNameContainer">
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم الطبيب *</label>
                     <input type="text" id="doctorName" list="doctorsList" required placeholder="د. اسم الطبيب" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-700 outline-none">
                     <datalist id="doctorsList"></datalist>
                 </div>
 
-                <!-- عياده - فحص - عمليات -->
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">عياده - فحص - عمليات *</label>
-                    <select id="clinic" required onchange="handleClinicChange()" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700 outline-none">
-                        <option value="" disabled selected>اختر النوع</option>
-                        <option value="عياده" style="background-color: #e0f2fe; color: #0369a1;">🟦 عياده</option>
-                        <option value="فحص" style="background-color: #fef3c7; color: #b45309;">🟨 فحص</option>
-                        <option value="عمليات" style="background-color: #f3e8ff; color: #6b21a8;">🟪 عمليات</option>
-                    </select>
+                <!-- اختيار أكثر من خيار في (عياده - فحص - عمليات) -->
+                <div id="clinicContainer">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">عياده - فحص - عمليات (يمكنك اختيار أكثر من خيار) *</label>
+                    <select id="clinicSelect" onchange="handleClinicSelect(this)" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-blue-700 outline-none transition"></select>
+                    <div id="selectedClinicsTags" class="flex flex-wrap gap-1.5 mt-2 min-h-[26px]"></div>
                 </div>
 
-                <!-- 🔬 خانة "نوع الفحص" -->
                 <div id="examTypeContainer" class="md:col-span-1">
                     <label class="block text-xs font-bold text-gray-700 mb-1">نوع الفحص</label>
-                    <select id="examTypeSelect" disabled onchange="handleExamTypeSelect(this)" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-bold bg-gray-100 text-gray-400 cursor-not-allowed outline-none transition">
-                        <option value="" disabled selected>-- اختر الفحص لإضافته --</option>
-                        <option value="OCT 1">OCT 1</option>
-                        <option value="OCT 2">OCT 2</option>
-                        <option value="Optos">Optos</option>
-                        <option value="Ultrasound">Ultrasound</option>
-                        <option value="BIO">BIO</option>
-                        <option value="PentaCam">PentaCam</option>
-                        <option value="Specular">Specular</option>
-                        <option value="VEP/ERG">VEP/ERG</option>
-                        <option value="Hess Screen Test">Hess Screen Test</option>
-                        <option value="Fluorescein">Fluorescein</option>
-                        <option value="Field of Vision">Field of Vision</option>
-                        <option value="IPL">IPL</option>
-                        <option value="طبقة الدموع">طبقة الدموع</option>
-                        <option value="حساسية التباين">حساسية التباين</option>
-                        <option value="Corvis">Corvis</option>
-                        <option value="All">All (الكل)</option>
-                    </select>
+                    <select id="examTypeSelect" disabled onchange="handleExamTypeSelect(this)" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-bold bg-gray-100 text-gray-400 cursor-not-allowed outline-none transition"></select>
                     <p id="examTypeHint" class="text-[10px] text-gray-400 font-bold mt-1">يتطلب اختيار 'فحص' لتفعيل القائمة</p>
                     <div id="selectedExamsTags" class="flex flex-wrap gap-1.5 mt-2 min-h-[26px]"></div>
                 </div>
 
-                <!-- اختيار أكثر من فرع -->
                 <div id="branchSection" class="md:col-span-2">
                     <label class="block text-xs font-bold text-gray-700 mb-1">الفرع / الفروع (يمكنك اختيار أكثر من فرع) *</label>
-                    <select id="branchSelect" onchange="handleBranchSelect(this)" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-blue-700 outline-none transition">
-                        <option value="" disabled selected>-- اختر فرعاً لإضافته وتحديد مواعيده --</option>
-                        <option value="فرع الثورة">🟩 فرع الثورة</option>
-                        <option value="فرع الحجاز">🟦 فرع الحجاز</option>
-                        <option value="فرع الغردقه">🟥 فرع الغردقه</option>
-                        <option value="فرع الجونة">🟨 فرع الجونة</option>
-                        <option value="فرع سوما باي">🌊 فرع سوما باي</option>
-                        <option value="All">All (كل الفروع)</option>
-                    </select>
+                    <select id="branchSelect" onchange="handleBranchSelect(this)" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-blue-700 outline-none transition"></select>
                     <div id="selectedBranchesTags" class="flex flex-wrap gap-1.5 mt-2 min-h-[26px]"></div>
                 </div>
 
-                <div>
+                <div id="substituteDoctorContainer">
                     <label class="block text-xs font-bold text-gray-700 mb-1">اسم الطبيب البديل</label>
                     <input type="text" id="substituteDoctor" placeholder="اختياري" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
                 </div>
 
-                <div>
+                <div id="notesContainer">
                     <label class="block text-xs font-bold text-gray-700 mb-1">ملاحظات</label>
                     <input type="text" id="notes" placeholder="أي تفاصيل أخرى..." class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
                 </div>
 
-                <!-- 📅 تحديد المواعيد المستقلة لكل فرع مختار -->
-                <div class="md:col-span-4 space-y-3 border-t pt-4">
+                <!-- الحقول الإضافية المخصصة -->
+                <div id="customFieldsContainer" class="hidden md:col-span-4 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 border-t pt-4"></div>
+
+                <!-- قسم المواعيد -->
+                <div id="schedulesSection" class="md:col-span-4 space-y-3 border-t pt-4">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <h3 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
                             <span>🕒</span>
-                            <span>مواعيد وساعات التواجد / الاعتذار لكل فرع:</span>
+                            <span>مواعيد وساعات التواجد / الاعتذار:</span>
                         </h3>
                         <button type="button" id="copyFirstScheduleBtn" onclick="copyFirstBranchScheduleToAll()" class="hidden text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3 py-1.5 rounded-lg font-bold transition">
                             📋 نسخ مواعيد الفرع الأول لباقي الفروع
                         </button>
                     </div>
 
-                    <div id="branchSchedulesContainer" class="space-y-3">
-                        <div class="p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl text-center text-xs font-bold text-slate-500">
-                            يرجى اختيار فرع واحد على الأقل من قائمة الفروع أعلاه لتحديد مواعيده وساعاته.
-                        </div>
-                    </div>
+                    <div id="branchSchedulesContainer" class="space-y-3"></div>
                 </div>
 
                 <div class="md:col-span-4 flex items-end gap-2 pt-2 border-t">
@@ -211,7 +169,6 @@
             </form>
         </div>
 
-        <!-- أدوات البحث والمسح مع دعم البحث الذكي بالتواريخ -->
         <div class="flex flex-col sm:flex-row justify-between items-center gap-4 no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
             <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 بحث باسم الطبيب، الفرع، أو تاريخ محدد (مثال: 9/9 أو 2026-09-09)..." class="w-full sm:w-96 border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
             <div class="flex gap-2">
@@ -219,7 +176,6 @@
             </div>
         </div>
 
-        <!-- 📋 الجدول الرئيسي بنظام التيكيت القابل للطي والتوسيع (Master-Detail Rows) -->
         <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-300 w-full">
             <table class="w-full text-center border-collapse">
                 <thead>
@@ -243,143 +199,145 @@
         let currentUser = checkAuth();
         let absences = [];
         let notifications = [];
+        let selectedClinicsList = [];
         let selectedExamsList = [];
         let selectedBranchesList = [];
         let branchSchedulesData = {};
-
         let expandedRows = new Set();
 
         const daysArabic = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-        const allBranchOptionsList = ["فرع الثورة", "فرع الحجاز", "فرع الغردقه", "فرع الجونة", "فرع سوما باي"];
+        let allClinicOptionsList = [];
+        let allBranchOptionsList = [];
+        let timeOptionsHTML = '';
+        let entryTypeCellStyles = {};
+        let entryTypeConfigs = {};
+        let DELAY_SECONDS = 360;
+        let VANISH_SECONDS = 120;
 
-        const timeOptionsHTML = `
-            <option value="" disabled selected>اختر الساعة</option>
-            <option value="08:00 صباحاً">☀️ 08:00 صباحاً</option>
-            <option value="09:00 صباحاً">☀️ 09:00 صباحاً</option>
-            <option value="10:00 صباحاً">☀️ 10:00 صباحاً</option>
-            <option value="11:00 صباحاً">☀️ 11:00 صباحاً</option>
-            <option value="12:00 ظهراً">🌤️ 12:00 ظهراً</option>
-            <option value="01:00 مساءً">🌙 01:00 مساءً</option>
-            <option value="02:00 مساءً">🌙 02:00 مساءً</option>
-            <option value="03:00 مساءً">🌙 03:00 مساءً</option>
-            <option value="04:00 مساءً">🌙 04:00 مساءً</option>
-            <option value="05:00 مساءً">🌙 05:00 مساءً</option>
-            <option value="06:00 مساءً">🌙 06:00 مساءً</option>
-            <option value="07:00 مساءً">🌙 07:00 مساءً</option>
-            <option value="08:00 مساءً">🌙 08:00 مساءً</option>
-            <option value="09:00 مساءً">🌙 09:00 مساءً</option>
-            <option value="10:00 مساءً">🌙 10:00 مساءً</option>
-            <option value="11:00 مساءً">🌙 11:00 مساءً</option>
-            <option value="12:00 منتصف الليل">🌌 12:00 منتصف الليل</option>
-        `;
-
-        const entryTypeCellStyles = {
-            'اعتذار': 'bg-red-500 text-white font-black border-l border-red-600',
-            'اعتذار فترة': 'bg-purple-600 text-white font-black border-l border-purple-700',
-            'إضافة': 'bg-emerald-600 text-white font-black border-l border-emerald-700',
-            'إضافة عيادة': 'bg-emerald-600 text-white font-black border-l border-emerald-700',
-            'تعديل': 'bg-amber-500 text-white font-black border-l border-amber-600'
-        };
-
-        function renderClinicBadges(clinicStr, examTypeStr) {
-            if (!clinicStr || clinicStr === '-') return '-';
-            const clinics = clinicStr.split(/[،,]/).map(c => c.trim()).filter(Boolean);
-
-            return clinics.map(c => {
-                if (c === 'فحص' && examTypeStr && examTypeStr !== '-') {
-                    return `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full font-black text-xs shadow-sm inline-block">🟨 فحص (${examTypeStr})</span>`;
-                }
-                return clinicBadges[c] || `<span class="bg-gray-100 text-gray-800 border border-gray-300 px-2.5 py-1 rounded-full font-black text-xs shadow-sm inline-block">${c}</span>`;
-            }).join(' ');
+        function getEntryTypeConfig(typeName) {
+            return entryTypeConfigs[typeName] || parseEntryTypeConfig('', typeName);
         }
 
-        function shareWhatsAppById(id) {
-            const item = absences.find(a => String(a.id) === String(id));
-            if (!item) return;
-            copyWhatsAppText(
-                item.doctorName,
-                item.entryType,
-                item.clinic,
-                item.branch,
-                item.date,
-                item.endDate || '',
-                item.day,
-                item.timeFrom,
-                item.timeTo,
-                item.substituteDoctor,
-                item.notes
-            );
+        function applyDynamicSettings() {
+            const s = window.appSettings || DEFAULT_APP_SETTINGS;
+            DELAY_SECONDS = Number(s.system?.delay_seconds) || 360;
+            VANISH_SECONDS = Number(s.system?.vanish_seconds) || 120;
+
+            if (s.system?.page_title) document.getElementById('mainPageTitle').innerText = s.system.page_title;
+            if (s.system?.page_subtitle) document.getElementById('mainPageSubtitle').innerText = s.system.page_subtitle;
+            if (s.system?.edit_notice) document.getElementById('editAlertNoticeText').innerText = s.system.edit_notice;
+
+            const entrySel = document.getElementById('entryType');
+            const prevEntry = entrySel.value;
+            entrySel.innerHTML = '';
+            entryTypeCellStyles = {};
+            entryTypeConfigs = {};
+
+            (s.entry_types || []).forEach((item, idx) => {
+                const theme = COLOR_THEMES[item.color_style] || COLOR_THEMES.blue;
+                const cfg = parseEntryTypeConfig(item.extra, item.label);
+                entryTypeConfigs[item.label] = cfg;
+                entryTypeCellStyles[item.label] = theme.cell;
+
+                const opt = document.createElement('option');
+                opt.value = item.label;
+                opt.textContent = `${cfg.emoji ? cfg.emoji + ' ' : ''}${item.label}`;
+                opt.style.backgroundColor = theme.optBg;
+                opt.style.color = theme.optText;
+                opt.style.fontWeight = 'bold';
+                if (idx === 0) opt.selected = true;
+                entrySel.appendChild(opt);
+            });
+            if (prevEntry && [...entrySel.options].some(o => o.value === prevEntry)) entrySel.value = prevEntry;
+
+            const clinicSel = document.getElementById('clinicSelect');
+            clinicSel.innerHTML = '<option value="" disabled selected>-- اختر النوع لإضافته --</option>';
+            allClinicOptionsList = (s.clinics || []).map(c => c.label);
+            (s.clinics || []).forEach(item => {
+                const theme = COLOR_THEMES[item.color_style] || COLOR_THEMES.blue;
+                const opt = document.createElement('option');
+                opt.value = item.label;
+                opt.textContent = `${item.extra ? item.extra + ' ' : ''}${item.label}`;
+                opt.style.backgroundColor = theme.optBg;
+                opt.style.color = theme.optText;
+                clinicSel.appendChild(opt);
+            });
+            const allClOpt = document.createElement('option');
+            allClOpt.value = 'All'; allClOpt.textContent = 'All (الكل)';
+            clinicSel.appendChild(allClOpt);
+
+            const examSel = document.getElementById('examTypeSelect');
+            examSel.innerHTML = '<option value="" disabled selected>-- اختر الفحص لإضافته --</option>';
+            (s.exams || []).forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.label; opt.textContent = item.label;
+                examSel.appendChild(opt);
+            });
+            const allExamOpt = document.createElement('option');
+            allExamOpt.value = 'All'; allExamOpt.textContent = 'All (الكل)';
+            examSel.appendChild(allExamOpt);
+
+            const branchSel = document.getElementById('branchSelect');
+            branchSel.innerHTML = '<option value="" disabled selected>-- اختر فرعاً لإضافته وتحديد مواعيده --</option>';
+            allBranchOptionsList = (s.branches || []).map(b => b.label);
+            (s.branches || []).forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.label;
+                opt.textContent = `${item.extra ? item.extra + ' ' : ''}${item.label}`;
+                branchSel.appendChild(opt);
+            });
+            const allBrOpt = document.createElement('option');
+            allBrOpt.value = 'All'; allBrOpt.textContent = 'All (كل الفروع)';
+            branchSel.appendChild(allBrOpt);
+
+            timeOptionsHTML = '<option value="" disabled selected>اختر الساعة</option>' +
+                (s.times || []).map(t => `<option value="${t.label}">${t.extra ? t.extra + ' ' : ''}${t.label}</option>`).join('');
+
+            handleEntryTypeChange();
         }
 
-        function toggleRowDetails(id) {
-            const key = String(id);
-            if (expandedRows.has(key)) {
-                expandedRows.delete(key);
-            } else {
-                expandedRows.add(key);
+        function handleClinicSelect(selectEl) {
+            const val = selectEl.value;
+            if (!val) return;
+            if (val === 'All') {
+                allClinicOptionsList.forEach(c => { if (!selectedClinicsList.includes(c)) selectedClinicsList.push(c); });
+            } else if (!selectedClinicsList.includes(val)) {
+                selectedClinicsList.push(val);
             }
-            renderTable(getFilteredAbsences());
+            selectEl.value = "";
+            renderSelectedClinicTags();
+            updateExamTypeContainerState();
         }
 
-        function parseDateQuery(q) {
-            if (!q) return null;
-            const clean = q.trim().replace(/-/g, '/');
-            const parts = clean.split('/');
-
-            if (parts.length === 3 && parts[0].length === 4) {
-                const year = parseInt(parts[0], 10);
-                const month = parseInt(parts[1], 10);
-                const day = parseInt(parts[2], 10);
-                if (!isNaN(year) && !isNaN(month) && !isNaN(day)) return { day, month, year };
-            }
-
-            if (parts.length === 3 && parts[2].length === 4) {
-                const num1 = parseInt(parts[0], 10);
-                const num2 = parseInt(parts[1], 10);
-                const year = parseInt(parts[2], 10);
-                if (!isNaN(num1) && !isNaN(num2) && !isNaN(year)) return { num1, num2, year };
-            }
-
-            if (parts.length === 2) {
-                const num1 = parseInt(parts[0], 10);
-                const num2 = parseInt(parts[1], 10);
-                if (!isNaN(num1) && !isNaN(num2) && num1 > 0 && num1 <= 31 && num2 > 0 && num2 <= 31) {
-                    return { num1, num2 };
-                }
-            }
-
-            return null;
+        function removeClinicTag(clinicName) {
+            selectedClinicsList = selectedClinicsList.filter(c => c !== clinicName);
+            renderSelectedClinicTags();
+            updateExamTypeContainerState();
         }
 
-        function isCreatedOnDate(createdAt, parsedQuery) {
-            if (!createdAt || !parsedQuery) return false;
-            const d = new Date(createdAt);
-            if (isNaN(d.getTime())) return false;
-
-            const day = d.getDate();
-            const month = d.getMonth() + 1;
-            const year = d.getFullYear();
-
-            if (parsedQuery.year && parsedQuery.year !== year) return false;
-
-            if (parsedQuery.day && parsedQuery.month) {
-                return day === parsedQuery.day && month === parsedQuery.month;
-            }
-
-            if (parsedQuery.num1 && parsedQuery.num2) {
-                return (day === parsedQuery.num1 && month === parsedQuery.num2) ||
-                       (day === parsedQuery.num2 && month === parsedQuery.num1);
-            }
-
-            return false;
+        function renderSelectedClinicTags() {
+            const container = document.getElementById('selectedClinicsTags');
+            if (!container) return;
+            container.innerHTML = '';
+            selectedClinicsList.forEach(clinic => {
+                const dyn = (window.appSettings?.clinics || []).find(item => item.label === clinic);
+                const theme = COLOR_THEMES[dyn?.color_style] || COLOR_THEMES.blue;
+                const tag = document.createElement('span');
+                tag.className = `${theme.badge} px-2.5 py-1 rounded-lg font-black text-xs shadow-sm inline-flex items-center gap-1.5`;
+                tag.innerHTML = `<span>${dyn?.extra ? dyn.extra + ' ' : ''}${clinic}</span><button type="button" onclick="removeClinicTag('${clinic}')" class="text-gray-500 hover:text-red-700 font-bold text-xs p-0.5 rounded-full hover:bg-gray-200 transition">✕</button>`;
+                container.appendChild(tag);
+            });
         }
 
-        function handleClinicChange() {
-            const clinicVal = document.getElementById('clinic').value;
+        function getSelectedClinicsString() {
+            return selectedClinicsList.length > 0 ? selectedClinicsList.join('، ') : '-';
+        }
+
+        function updateExamTypeContainerState() {
             const selectEl = document.getElementById('examTypeSelect');
             const hintEl = document.getElementById('examTypeHint');
 
-            if (clinicVal === 'فحص') {
+            if (selectedClinicsList.includes('فحص')) {
                 selectEl.disabled = false;
                 selectEl.className = "w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white text-gray-900 cursor-pointer focus:ring-2 focus:ring-blue-700 outline-none transition";
                 hintEl.innerText = "اختر فحصاً من القائمة لإضافته كعلامة أدناه";
@@ -395,19 +353,130 @@
             }
         }
 
+        function renderCustomFields(existingValues = {}) {
+            const cfg = getEntryTypeConfig(document.getElementById('entryType').value);
+            const container = document.getElementById('customFieldsContainer');
+            container.innerHTML = '';
+
+            if (!cfg.customFields || cfg.customFields.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            cfg.customFields.forEach((f, idx) => {
+                const wrap = document.createElement('div');
+                if (f.type === 'textarea') wrap.className = 'md:col-span-2';
+                const val = existingValues[f.name] || '';
+                const reqAttr = f.required ? 'required' : '';
+                const star = f.required ? ' *' : '';
+
+                let inputHTML = '';
+                if (f.type === 'textarea') {
+                    inputHTML = `<textarea id="custom_field_${idx}" data-field-name="${f.name}" ${reqAttr} rows="2" class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">${val}</textarea>`;
+                } else if (f.type === 'select') {
+                    const opts = (f.options || '').split(/[،,]/).map(o => o.trim()).filter(Boolean);
+                    inputHTML = `<select id="custom_field_${idx}" data-field-name="${f.name}" ${reqAttr} class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">
+                        <option value="" disabled ${!val ? 'selected' : ''}>اختر...</option>
+                        ${opts.map(o => `<option value="${o}" ${val === o ? 'selected' : ''}>${o}</option>`).join('')}
+                    </select>`;
+                } else {
+                    inputHTML = `<input type="${f.type || 'text'}" id="custom_field_${idx}" data-field-name="${f.name}" value="${val}" ${reqAttr} class="w-full border border-gray-400 rounded-lg p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">`;
+                }
+
+                wrap.innerHTML = `<label class="block text-xs font-bold text-blue-950 mb-1">${f.name}${star}</label>${inputHTML}`;
+                container.appendChild(wrap);
+            });
+        }
+
+        function handleEntryTypeChange(existingCustomData = {}) {
+            const typeName = document.getElementById('entryType').value;
+            const cfg = getEntryTypeConfig(typeName);
+
+            document.getElementById('doctorNameContainer').classList.toggle('hidden', !cfg.fields.doctorName);
+            document.getElementById('doctorName').required = cfg.fields.doctorName;
+
+            document.getElementById('clinicContainer').classList.toggle('hidden', !cfg.fields.clinic);
+            document.getElementById('examTypeContainer').classList.toggle('hidden', !cfg.fields.clinic);
+
+            document.getElementById('branchSection').classList.toggle('hidden', !cfg.fields.branches);
+            document.getElementById('substituteDoctorContainer').classList.toggle('hidden', !cfg.fields.substituteDoctor);
+            document.getElementById('notesContainer').classList.toggle('hidden', !cfg.fields.notes);
+
+            document.getElementById('schedulesSection').classList.toggle('hidden', cfg.scheduleMode === 'none');
+
+            renderCustomFields(existingCustomData);
+            renderBranchSchedules();
+        }
+
+        function renderClinicBadges(clinicStr, examTypeStr) {
+            if (!clinicStr || clinicStr === '-') return '-';
+            const clinics = clinicStr.split(/[،,]/).map(c => c.trim()).filter(Boolean);
+            return clinics.map(c => {
+                const dyn = (window.appSettings?.clinics || []).find(item => item.label === c);
+                if (c === 'فحص' && examTypeStr && examTypeStr !== '-') {
+                    return buildBadgeHTML(`فحص (${examTypeStr})`, dyn?.color_style || 'amber', dyn?.extra || '🟨');
+                }
+                if (dyn) return buildBadgeHTML(dyn.label, dyn.color_style, dyn.extra);
+                return clinicBadges[c] || `<span class="bg-gray-100 text-gray-800 border border-gray-300 px-2.5 py-1 rounded-full font-black text-xs shadow-sm inline-block">${c}</span>`;
+            }).join(' ');
+        }
+
+        function shareWhatsAppById(id) {
+            const item = absences.find(a => String(a.id) === String(id));
+            if (!item) return;
+            copyWhatsAppText(
+                item.doctorName, item.entryType, item.clinic, item.branch,
+                item.date, item.endDate || '', item.day, item.timeFrom, item.timeTo,
+                item.substituteDoctor, item.notes
+            );
+        }
+
+        function toggleRowDetails(id) {
+            const key = String(id);
+            if (expandedRows.has(key)) expandedRows.delete(key);
+            else expandedRows.add(key);
+            renderTable(getFilteredAbsences());
+        }
+
+        function parseDateQuery(q) {
+            if (!q) return null;
+            const clean = q.trim().replace(/-/g, '/');
+            const parts = clean.split('/');
+            if (parts.length === 3 && parts[0].length === 4) {
+                const year = parseInt(parts[0], 10), month = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+                if (!isNaN(year) && !isNaN(month) && !isNaN(day)) return { day, month, year };
+            }
+            if (parts.length === 3 && parts[2].length === 4) {
+                const num1 = parseInt(parts[0], 10), num2 = parseInt(parts[1], 10), year = parseInt(parts[2], 10);
+                if (!isNaN(num1) && !isNaN(num2) && !isNaN(year)) return { num1, num2, year };
+            }
+            if (parts.length === 2) {
+                const num1 = parseInt(parts[0], 10), num2 = parseInt(parts[1], 10);
+                if (!isNaN(num1) && !isNaN(num2) && num1 > 0 && num1 <= 31 && num2 > 0 && num2 <= 31) return { num1, num2 };
+            }
+            return null;
+        }
+
+        function isCreatedOnDate(createdAt, parsedQuery) {
+            if (!createdAt || !parsedQuery) return false;
+            const d = new Date(createdAt);
+            if (isNaN(d.getTime())) return false;
+            const day = d.getDate(), month = d.getMonth() + 1, year = d.getFullYear();
+            if (parsedQuery.year && parsedQuery.year !== year) return false;
+            if (parsedQuery.day && parsedQuery.month) return day === parsedQuery.day && month === parsedQuery.month;
+            if (parsedQuery.num1 && parsedQuery.num2) return (day === parsedQuery.num1 && month === parsedQuery.num2) || (day === parsedQuery.num2 && month === parsedQuery.num1);
+            return false;
+        }
+
         function handleExamTypeSelect(selectEl) {
             const val = selectEl.value;
             if (!val) return;
-
-            if (val === 'All') {
-                selectedExamsList = ['All'];
-            } else {
+            if (val === 'All') selectedExamsList = ['All'];
+            else {
                 selectedExamsList = selectedExamsList.filter(e => e !== 'All');
-                if (!selectedExamsList.includes(val)) {
-                    selectedExamsList.push(val);
-                }
+                if (!selectedExamsList.includes(val)) selectedExamsList.push(val);
             }
-
             selectEl.value = "";
             renderSelectedExamTags();
         }
@@ -421,16 +490,10 @@
             const container = document.getElementById('selectedExamsTags');
             if (!container) return;
             container.innerHTML = '';
-
-            if (selectedExamsList.length === 0) return;
-
             selectedExamsList.forEach(exam => {
                 const tag = document.createElement('span');
                 tag.className = "bg-gray-100 text-gray-800 border border-gray-300 px-2.5 py-1 rounded-lg font-bold text-xs shadow-sm inline-flex items-center gap-1.5";
-                tag.innerHTML = `
-                    <span>${exam}</span>
-                    <button type="button" onclick="removeExamTag('${exam}')" class="text-gray-500 hover:text-red-700 font-bold text-xs p-0.5 rounded-full hover:bg-gray-200 transition">✕</button>
-                `;
+                tag.innerHTML = `<span>${exam}</span><button type="button" onclick="removeExamTag('${exam}')" class="text-gray-500 hover:text-red-700 font-bold text-xs p-0.5 rounded-full hover:bg-gray-200 transition">✕</button>`;
                 container.appendChild(tag);
             });
         }
@@ -439,21 +502,11 @@
             return selectedExamsList.length > 0 ? selectedExamsList.join(', ') : '-';
         }
 
-        // 🏥 دوال تعدد الفروع ومواعيد كل فرع
         function handleBranchSelect(selectEl) {
             const val = selectEl.value;
             if (!val) return;
-
-            if (val === 'All') {
-                allBranchOptionsList.forEach(b => {
-                    if (!selectedBranchesList.includes(b)) selectedBranchesList.push(b);
-                });
-            } else {
-                if (!selectedBranchesList.includes(val)) {
-                    selectedBranchesList.push(val);
-                }
-            }
-
+            if (val === 'All') allBranchOptionsList.forEach(b => { if (!selectedBranchesList.includes(b)) selectedBranchesList.push(b); });
+            else if (!selectedBranchesList.includes(val)) selectedBranchesList.push(val);
             selectEl.value = "";
             renderSelectedBranchTags();
             renderBranchSchedules();
@@ -470,23 +523,12 @@
             const container = document.getElementById('selectedBranchesTags');
             if (!container) return;
             container.innerHTML = '';
-
-            if (selectedBranchesList.length === 0) return;
-
             selectedBranchesList.forEach(branch => {
+                const dyn = (window.appSettings?.branches || []).find(item => item.label === branch);
+                const theme = COLOR_THEMES[dyn?.color_style] || COLOR_THEMES.blue;
                 const tag = document.createElement('span');
-                let badgeStyle = "text-gray-800 bg-gray-100 border-gray-300";
-                if (branch.includes("الثورة")) badgeStyle = "text-emerald-800 bg-emerald-50 border-emerald-300";
-                else if (branch.includes("الحجاز")) badgeStyle = "text-indigo-800 bg-indigo-50 border-indigo-300";
-                else if (branch.includes("الغردقه")) badgeStyle = "text-rose-800 bg-rose-50 border-rose-300";
-                else if (branch.includes("الجونة")) badgeStyle = "text-amber-800 bg-amber-50 border-amber-300";
-                else if (branch.includes("سوما باي")) badgeStyle = "text-teal-800 bg-teal-50 border-teal-300";
-
-                tag.className = `${badgeStyle} border px-2.5 py-1 rounded-lg font-black text-xs shadow-sm inline-flex items-center gap-1.5`;
-                tag.innerHTML = `
-                    <span>${branch}</span>
-                    <button type="button" onclick="removeBranchTag('${branch}')" class="text-gray-500 hover:text-red-700 font-bold text-xs p-0.5 rounded-full hover:bg-gray-200 transition">✕</button>
-                `;
+                tag.className = `${theme.badge} px-2.5 py-1 rounded-lg font-black text-xs shadow-sm inline-flex items-center gap-1.5`;
+                tag.innerHTML = `<span>${branch}</span><button type="button" onclick="removeBranchTag('${branch}')" class="text-gray-500 hover:text-red-700 font-bold text-xs p-0.5 rounded-full hover:bg-gray-200 transition">✕</button>`;
                 container.appendChild(tag);
             });
         }
@@ -496,30 +538,28 @@
             const copyBtn = document.getElementById('copyFirstScheduleBtn');
             if (!container) return;
 
-            if (selectedBranchesList.length === 0) {
-                container.innerHTML = `
-                    <div class="p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl text-center text-xs font-bold text-slate-500">
-                        يرجى اختيار فرع واحد على الأقل من قائمة الفروع أعلاه لتحديد مواعيده وساعاته.
-                    </div>
-                `;
+            const cfg = getEntryTypeConfig(document.getElementById('entryType').value);
+            if (cfg.scheduleMode === 'none') {
+                container.innerHTML = '';
                 if (copyBtn) copyBtn.classList.add('hidden');
                 return;
             }
 
-            if (copyBtn) {
-                if (selectedBranchesList.length > 1) copyBtn.classList.remove('hidden');
-                else copyBtn.classList.add('hidden');
+            const targets = cfg.fields.branches ? selectedBranchesList : ['عام'];
+
+            if (cfg.fields.branches && targets.length === 0) {
+                container.innerHTML = `<div class="p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl text-center text-xs font-bold text-slate-500">يرجى اختيار فرع واحد على الأقل من قائمة الفروع أعلاه لتحديد مواعيده وساعاته.</div>`;
+                if (copyBtn) copyBtn.classList.add('hidden');
+                return;
             }
 
-            const entryType = document.getElementById('entryType').value;
-            const isPeriod = (entryType === 'اعتذار فترة');
-
+            if (copyBtn) copyBtn.classList.toggle('hidden', targets.length <= 1);
+            const isPeriod = (cfg.scheduleMode === 'period');
             container.innerHTML = '';
 
-            selectedBranchesList.forEach((branch, idx) => {
+            targets.forEach((branch, idx) => {
                 const card = document.createElement('div');
                 card.className = "bg-slate-50 p-3.5 rounded-xl border border-slate-300 shadow-sm space-y-2.5";
-
                 const currentData = branchSchedulesData[branch] || {};
                 let scheduleInputsHTML = '';
 
@@ -534,8 +574,7 @@
                                 <label class="block text-xs font-bold text-purple-900 mb-1">إلى تاريخ (انتهاء الفترة) *</label>
                                 <input type="date" id="branch_end_date_${idx}" required value="${currentData.endDate || ''}" onchange="saveBranchInputData('${branch}', 'endDate', this.value)" class="w-full border-2 border-purple-300 rounded-lg p-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-purple-600 bg-white">
                             </div>
-                        </div>
-                    `;
+                        </div>`;
                 } else {
                     scheduleInputsHTML = `
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -549,42 +588,26 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 mb-1">من (الساعة) *</label>
-                                <select id="branch_time_from_${idx}" required onchange="saveBranchInputData('${branch}', 'timeFrom', this.value)" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">
-                                    ${timeOptionsHTML}
-                                </select>
+                                <select id="branch_time_from_${idx}" required onchange="saveBranchInputData('${branch}', 'timeFrom', this.value)" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">${timeOptionsHTML}</select>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 mb-1">إلى (الساعة) *</label>
-                                <select id="branch_time_to_${idx}" required onchange="saveBranchInputData('${branch}', 'timeTo', this.value)" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">
-                                    ${timeOptionsHTML}
-                                </select>
+                                <select id="branch_time_to_${idx}" required onchange="saveBranchInputData('${branch}', 'timeTo', this.value)" class="w-full border border-gray-400 rounded-lg p-2 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">${timeOptionsHTML}</select>
                             </div>
-                        </div>
-                    `;
+                        </div>`;
                 }
 
                 card.innerHTML = `
                     <div class="flex justify-between items-center border-b pb-2">
-                        <span class="font-black text-xs text-blue-950 flex items-center gap-1.5">
-                            <span>📍</span>
-                            <span>مواعيد: ${branch}</span>
-                        </span>
-                        <span class="text-[11px] font-bold text-gray-500">الفرع رقم (${idx + 1})</span>
+                        <span class="font-black text-xs text-blue-950 flex items-center gap-1.5"><span>📍</span><span>${branch === 'عام' ? 'تحديد الموعد' : 'مواعيد: ' + branch}</span></span>
                     </div>
                     ${scheduleInputsHTML}
                 `;
-
                 container.appendChild(card);
 
                 if (!isPeriod) {
-                    if (currentData.timeFrom) {
-                        const selFrom = document.getElementById(`branch_time_from_${idx}`);
-                        if (selFrom) selFrom.value = currentData.timeFrom;
-                    }
-                    if (currentData.timeTo) {
-                        const selTo = document.getElementById(`branch_time_to_${idx}`);
-                        if (selTo) selTo.value = currentData.timeTo;
-                    }
+                    if (currentData.timeFrom) document.getElementById(`branch_time_from_${idx}`).value = currentData.timeFrom;
+                    if (currentData.timeTo) document.getElementById(`branch_time_to_${idx}`).value = currentData.timeTo;
                 }
             });
         }
@@ -606,45 +629,31 @@
 
         function copyFirstBranchScheduleToAll() {
             if (selectedBranchesList.length <= 1) return;
-            const firstBranch = selectedBranchesList[0];
-            const firstData = branchSchedulesData[firstBranch];
-
+            const firstData = branchSchedulesData[selectedBranchesList[0]];
             if (!firstData || (!firstData.date && !firstData.timeFrom)) {
                 alert('يرجى تحديد مواعيد الفرع الأول أولاً قبل نسخها!');
                 return;
             }
-
-            selectedBranchesList.forEach((b, idx) => {
-                if (idx > 0) {
-                    branchSchedulesData[b] = { ...firstData };
-                }
-            });
-
+            selectedBranchesList.forEach((b, idx) => { if (idx > 0) branchSchedulesData[b] = { ...firstData }; });
             renderBranchSchedules();
             showToast('✅ تم نسخ مواعيد الفرع الأول لباقي الفروع بنجاح!', 'success');
-        }
-
-        function handleEntryTypeChange() {
-            renderBranchSchedules();
         }
 
         function updateDoctorsDatalist() {
             const listEl = document.getElementById('doctorsList');
             if (!listEl) return;
-            const uniqueDocs = [...new Set(absences.map(a => a.doctorName).filter(Boolean))];
+            const uniqueDocs = [...new Set(absences.map(a => a.doctorName).filter(d => d && d !== '-'))];
             listEl.innerHTML = uniqueDocs.map(d => `<option value="${d}">`).join('');
         }
 
         function updateSummaryStats() {
             const todayStr = new Date().toISOString().split('T')[0];
             const now = Date.now();
-
             const visibleAbsences = absences.filter(item => {
                 if (currentUser.role === 'admin' || currentUser.role === 'subadmin') return true;
                 if (currentUser.role === 'callcenter' || currentUser.role === 'viewer') {
-                    const createdTime = item.createdTimestamp || now;
-                    const elapsedSeconds = (now - createdTime) / 1000;
-                    if (elapsedSeconds < 360) return false;
+                    const elapsedSeconds = (now - (item.createdTimestamp || now)) / 1000;
+                    if (elapsedSeconds < DELAY_SECONDS) return false;
                 }
                 return true;
             });
@@ -668,6 +677,9 @@
                 }
             }
 
+            await loadAppSettings();
+            applyDynamicSettings();
+
             document.getElementById('currentUserDisplay').innerText = currentUser.name;
             const badge = document.getElementById('roleBadge');
             
@@ -676,6 +688,7 @@
                 document.getElementById('navReportsBtn').classList.remove('hidden');
                 document.getElementById('navUsersBtn').classList.remove('hidden');
                 document.getElementById('navLogsBtn').classList.remove('hidden');
+                document.getElementById('navSettingsBtn').classList.remove('hidden');
             } else if (currentUser.role === 'subadmin') {
                 badge.innerText = "مشرف"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-900 border border-amber-300";
                 document.getElementById('navReportsBtn').classList.remove('hidden');
@@ -689,12 +702,10 @@
                 badge.innerText = "كول سينتر"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-purple-100 text-purple-900 border border-purple-300";
                 document.getElementById('addFormSection').classList.add('hidden');
                 document.getElementById('clearAllBtn').classList.add('hidden');
-                document.getElementById('actionHeader')?.classList.add('hidden');
             } else {
                 badge.innerText = "عرض فقط"; badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-green-100 text-green-900 border border-green-300";
                 document.getElementById('addFormSection').classList.add('hidden');
                 document.getElementById('clearAllBtn').classList.add('hidden');
-                document.getElementById('actionHeader')?.classList.add('hidden');
             }
 
             fetchAbsences();
@@ -705,7 +716,6 @@
         async function fetchAbsences() {
             const client = getSupabase();
             if (!client) return;
-
             const { data, error } = await client.from('doctor_absences').select('*').order('id', { ascending: false });
             if (!error && data) {
                 absences = data.map(item => ({
@@ -721,7 +731,8 @@
                     timeFrom: item.time_from, 
                     timeTo: item.time_to,
                     substituteDoctor: item.substitute_doctor, 
-                    notes: item.notes, 
+                    notes: item.notes,
+                    customData: item.custom_data || {},
                     created_at: item.created_at || null,
                     created_by_name: item.created_by_name || 'مستخدم',
                     ccSeen: Boolean(item.cc_seen),
@@ -738,122 +749,100 @@
             }
         }
 
-        // 📝 دالة الحفظ المضمونة مع دعم حفظ كل فرع بمواعيده المستقلة
         document.getElementById('absenceForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             if (currentUser.role === 'viewer' || currentUser.role === 'callcenter') return;
 
             const editId = document.getElementById('editingAbsenceId').value;
             const entryTypeVal = document.getElementById('entryType').value;
-            const doctorNameVal = document.getElementById('doctorName').value.trim();
-            const clinicVal = document.getElementById('clinic').value;
+            const cfg = getEntryTypeConfig(entryTypeVal);
+
+            const doctorNameVal = cfg.fields.doctorName ? document.getElementById('doctorName').value.trim() : '-';
+            const clinicVal = cfg.fields.clinic ? getSelectedClinicsString() : '-';
+
+            if (cfg.fields.clinic && clinicVal === '-') {
+                alert('يرجى اختيار نوع واحد على الأقل من (عياده / فحص / عمليات)!');
+                return;
+            }
             
             let examTypeVal = '-';
-            if (clinicVal === 'فحص') {
+            if (cfg.fields.clinic && selectedClinicsList.includes('فحص')) {
                 examTypeVal = getSelectedExamsString();
-                if (examTypeVal === '-') {
-                    alert('يرجى اختيار نوع الفحص على الأقل من القائمة (OCT / Optos / All)');
-                    return;
-                }
+                if (examTypeVal === '-') { alert('يرجى اختيار نوع الفحص على الأقل من القائمة'); return; }
             }
 
-            if (selectedBranchesList.length === 0) {
-                alert('يرجى اختيار فرع واحد على الأقل من قائمة الفروع!');
+            if (cfg.fields.branches && selectedBranchesList.length === 0) {
+                alert('يرجى اختيار فرع واحد على الأقل!');
                 return;
             }
 
-            const isPeriod = entryTypeVal === 'اعتذار فترة';
+            const customDataObj = {};
+            document.querySelectorAll('#customFieldsContainer [data-field-name]').forEach(el => {
+                customDataObj[el.getAttribute('data-field-name')] = el.value.trim() || '-';
+            });
+
+            const targetBranches = cfg.fields.branches ? selectedBranchesList : ['-'];
             const recordsToSave = [];
+            const todayISO = new Date().toISOString().split('T')[0];
 
-            for (let idx = 0; idx < selectedBranchesList.length; idx++) {
-                const branchName = selectedBranchesList[idx];
+            for (let idx = 0; idx < targetBranches.length; idx++) {
+                const branchName = targetBranches[idx];
+                let dateVal = todayISO, endDateVal = null, dayVal = '-', timeFromVal = '-', timeToVal = '-';
 
-                const dateInput = document.getElementById(`branch_date_${idx}`);
-                const endDateInput = document.getElementById(`branch_end_date_${idx}`);
-                const timeFromInput = document.getElementById(`branch_time_from_${idx}`);
-                const timeToInput = document.getElementById(`branch_time_to_${idx}`);
-                const dayInput = document.getElementById(`branch_day_${idx}`);
-
-                const dateVal = dateInput ? dateInput.value : '';
-                const endDateVal = endDateInput ? endDateInput.value : '';
-                const timeFromVal = timeFromInput ? timeFromInput.value : '';
-                const timeToVal = timeToInput ? timeToInput.value : '';
-                const dayVal = dayInput ? dayInput.value : (dateVal ? (daysArabic[new Date(dateVal + 'T00:00:00').getDay()] || '-') : '-');
-
-                if (isPeriod) {
-                    if (!dateVal || !endDateVal) {
-                        alert(`يرجى استكمال تحديد فترة الغياب (من تاريخ وإلى تاريخ) لـ ${branchName}!`);
-                        return;
-                    }
-                    recordsToSave.push({
-                        entry_type: entryTypeVal,
-                        doctor_name: doctorNameVal,
-                        clinic: clinicVal,
-                        exam_type: examTypeVal,
-                        branch: branchName,
-                        date: dateVal,
-                        end_date: endDateVal,
-                        day: '-',
-                        time_from: 'طوال الفترة',
-                        time_to: 'طوال الفترة',
-                        substitute_doctor: document.getElementById('substituteDoctor').value || '-',
-                        notes: document.getElementById('notes').value || '-',
-                        created_by_name: currentUser ? currentUser.name : 'مستخدم',
-                        created_at: new Date().toISOString()
-                    });
-                } else {
-                    if (!dateVal || !timeFromVal || !timeToVal) {
-                        alert(`يرجى استكمال تحديد المواعيد (التاريخ وساعات من وإلى) لـ ${branchName}!`);
-                        return;
-                    }
-                    recordsToSave.push({
-                        entry_type: entryTypeVal,
-                        doctor_name: doctorNameVal,
-                        clinic: clinicVal,
-                        exam_type: examTypeVal,
-                        branch: branchName,
-                        date: dateVal,
-                        end_date: null,
-                        day: dayVal,
-                        time_from: timeFromVal,
-                        time_to: timeToVal,
-                        substitute_doctor: document.getElementById('substituteDoctor').value || '-',
-                        notes: document.getElementById('notes').value || '-',
-                        created_by_name: currentUser ? currentUser.name : 'مستخدم',
-                        created_at: new Date().toISOString()
-                    });
+                if (cfg.scheduleMode === 'period') {
+                    dateVal = document.getElementById(`branch_date_${idx}`)?.value || '';
+                    endDateVal = document.getElementById(`branch_end_date_${idx}`)?.value || '';
+                    if (!dateVal || !endDateVal) { alert(`يرجى استكمال فترة الغياب لـ ${branchName}!`); return; }
+                    timeFromVal = 'طوال الفترة';
+                    timeToVal = 'طوال الفترة';
+                } else if (cfg.scheduleMode === 'daily') {
+                    dateVal = document.getElementById(`branch_date_${idx}`)?.value || '';
+                    timeFromVal = document.getElementById(`branch_time_from_${idx}`)?.value || '';
+                    timeToVal = document.getElementById(`branch_time_to_${idx}`)?.value || '';
+                    dayVal = document.getElementById(`branch_day_${idx}`)?.value || (dateVal ? (daysArabic[new Date(dateVal + 'T00:00:00').getDay()] || '-') : '-');
+                    if (!dateVal || !timeFromVal || !timeToVal) { alert(`يرجى استكمال المواعيد لـ ${branchName}!`); return; }
                 }
+
+                recordsToSave.push({
+                    entry_type: entryTypeVal,
+                    doctor_name: doctorNameVal,
+                    clinic: clinicVal,
+                    exam_type: examTypeVal,
+                    branch: branchName,
+                    date: dateVal,
+                    end_date: endDateVal,
+                    day: dayVal,
+                    time_from: timeFromVal,
+                    time_to: timeToVal,
+                    substitute_doctor: cfg.fields.substituteDoctor ? (document.getElementById('substituteDoctor').value || '-') : '-',
+                    notes: cfg.fields.notes ? (document.getElementById('notes').value || '-') : '-',
+                    custom_data: customDataObj,
+                    created_by_name: currentUser ? currentUser.name : 'مستخدم',
+                    created_at: new Date().toISOString()
+                });
             }
 
             const client = getSupabase();
-
             if (client) {
                 try {
                     if (editId) {
                         const singlePayload = { ...recordsToSave[0] };
                         delete singlePayload.created_at;
-
                         const { error } = await client.from('doctor_absences').update(singlePayload).eq('id', editId);
                         if (error) throw error;
-
                         if (recordsToSave.length > 1) {
                             const { error: insertErr } = await client.from('doctor_absences').insert(recordsToSave.slice(1));
                             if (insertErr) throw insertErr;
                         }
-
-                        await createLog('تعديل طلب', `تم تعديل بيانات إجراء (${singlePayload.entry_type}) للطبيب (${singlePayload.doctor_name}) - ${selectedBranchesList.join(' و ')}`);
+                        await createLog('تعديل طلب', `تم تعديل (${singlePayload.entry_type}) - ${singlePayload.doctor_name}`);
                     } else {
                         const { error } = await client.from('doctor_absences').insert(recordsToSave);
                         if (error) throw error;
-                        
-                        const branchSummary = selectedBranchesList.join(' و ');
-                        await createLog('إضافة طلب', `تم تسجيل (${entryTypeVal}) جديد للطبيب (${doctorNameVal}) في (${branchSummary})`);
-                        
-                        const notifText = `📢 تم تسجيل (${entryTypeVal}) جديد للطبيب (${doctorNameVal}) - ${branchSummary} بواسطة (${currentUser.name})`;
-                        await addNotification(notifText);
+                        const summary = targetBranches.filter(b => b !== '-').join(' و ') || 'عام';
+                        await createLog('إضافة طلب', `تم تسجيل (${entryTypeVal}) جديد (${doctorNameVal !== '-' ? doctorNameVal : summary})`);
+                        await addNotification(`📢 تم تسجيل (${entryTypeVal}) جديد بواسطة (${currentUser.name})`);
                     }
                 } catch (err) {
-                    console.error("Save Error:", err);
                     alert("⚠️ فشل الحفظ في السيرفر: " + err.message);
                     return;
                 }
@@ -867,19 +856,10 @@
             if (currentUser.role !== 'callcenter' && currentUser.role !== 'admin' && currentUser.role !== 'subadmin') return;
             const item = absences.find(a => String(a.id) === String(id));
             if (!item || item.ccSeen) return;
-
             const client = getSupabase();
-            const nowIso = new Date().toISOString();
-
-            if (client) {
-                await client.from('doctor_absences').update({
-                    cc_seen: true, cc_seen_by: currentUser.name, cc_seen_timestamp: nowIso
-                }).eq('id', id);
-            }
-
-            const notifMsg = `👁️ قام (${currentUser.name}) برؤية طلب د. (${item.doctorName}) - ${item.branch}`;
-            await addNotification(notifMsg);
-            await createLog('رؤية طلب', `قام (${currentUser.name}) بتم الرؤية لطلب الطبيب (${item.doctorName}) - ${item.branch}`);
+            if (client) await client.from('doctor_absences').update({ cc_seen: true, cc_seen_by: currentUser.name, cc_seen_timestamp: new Date().toISOString() }).eq('id', id);
+            await addNotification(`👁️ قام (${currentUser.name}) برؤية طلب (${item.entryType}) - ${item.doctorName}`);
+            await createLog('رؤية طلب', `قام (${currentUser.name}) بتم الرؤية للطلب (${item.entryType})`);
             fetchAbsences();
         }
 
@@ -887,55 +867,32 @@
             if (currentUser.role !== 'callcenter' && currentUser.role !== 'admin' && currentUser.role !== 'subadmin') return;
             const item = absences.find(a => String(a.id) === String(id));
             if (!item) return;
-
-            if (!item.ccSeen) {
-                alert('عذراً، يجب الضغط على "تم الرؤية" أولاً قبل إجراء "تم التنفيذ"!');
-                return;
-            }
-
-            if (item.ccExecuted) {
-                alert('تم التنفيذ بالفعل ولا يمكن إلغاؤه!');
-                return;
-            }
-
+            if (!item.ccSeen) { alert('يجب الضغط على "تم الرؤية" أولاً!'); return; }
+            if (item.ccExecuted) { alert('تم التنفيذ بالفعل!'); return; }
             const client = getSupabase();
-            const nowIso = new Date().toISOString();
-
-            if (client) {
-                await client.from('doctor_absences').update({
-                    cc_executed: true, cc_executed_by: currentUser.name, cc_executed_timestamp: nowIso
-                }).eq('id', id);
-            }
-
-            const notifMsg = `✅ قام (${currentUser.name}) بتنفيذ طلب د. (${item.doctorName}) - ${item.branch}`;
-            await addNotification(notifMsg);
-            await createLog('تنفيذ طلب', `قام (${currentUser.name}) بتنفيذ طلب الطبيب (${item.doctorName}) - ${item.branch}`);
+            if (client) await client.from('doctor_absences').update({ cc_executed: true, cc_executed_by: currentUser.name, cc_executed_timestamp: new Date().toISOString() }).eq('id', id);
+            await addNotification(`✅ قام (${currentUser.name}) بتنفيذ طلب (${item.entryType}) - ${item.doctorName}`);
+            await createLog('تنفيذ طلب', `قام (${currentUser.name}) بتنفيذ الطلب (${item.entryType})`);
             fetchAbsences();
         }
 
         function getFilteredAbsences() {
-            const inputEl = document.getElementById('searchInput');
-            const rawQuery = inputEl ? inputEl.value.trim() : '';
+            const rawQuery = (document.getElementById('searchInput')?.value || '').trim();
             const query = rawQuery.toLowerCase();
-
             if (!query) return absences;
-
             const parsedDate = parseDateQuery(rawQuery);
-            if (parsedDate) {
-                return absences.filter(i => isCreatedOnDate(i.created_at || i.createdTimestamp, parsedDate));
-            }
-
+            if (parsedDate) return absences.filter(i => isCreatedOnDate(i.created_at || i.createdTimestamp, parsedDate));
             return absences.filter(i => 
                 (i.doctorName || '').toLowerCase().includes(query) || 
                 (i.branch || '').toLowerCase().includes(query) || 
+                (i.clinic || '').toLowerCase().includes(query) || 
                 (i.entryType || '').toLowerCase().includes(query) || 
-                (i.examType || '').toLowerCase().includes(query)
+                (i.examType || '').toLowerCase().includes(query) ||
+                JSON.stringify(i.customData || {}).toLowerCase().includes(query)
             );
         }
 
-        function filterTable() {
-            renderTable(getFilteredAbsences());
-        }
+        function filterTable() { renderTable(getFilteredAbsences()); }
 
         function renderTable(dataToRender = getFilteredAbsences()) {
             const tbody = document.getElementById('tableBody');
@@ -943,25 +900,14 @@
             const now = Date.now();
 
             const currentData = dataToRender.filter(item => {
-                const createdTime = item.createdTimestamp || now;
-                const elapsedSeconds = (now - createdTime) / 1000;
-
-                // ⏱️ يختفي من صفحة index بعد دقيقتين (120 ثانية) من وقت التنفيذ للجميع
+                const elapsedSeconds = (now - (item.createdTimestamp || now)) / 1000;
                 if (item.ccExecuted && item.ccExecutedTimestamp) {
-                    if (((now - item.ccExecutedTimestamp) / 1000) >= 120) {
-                        return false;
-                    }
+                    if (((now - item.ccExecutedTimestamp) / 1000) >= VANISH_SECONDS) return false;
                 }
-
-                // الأدمن والمشرف يريان الطلبات فوراً
-                if (currentUser.role === 'admin' || currentUser.role === 'subadmin') {
-                    return true;
-                }
-
+                if (currentUser.role === 'admin' || currentUser.role === 'subadmin') return true;
                 if (currentUser.role === 'callcenter' || currentUser.role === 'viewer') {
-                    if (elapsedSeconds < 360) return false;
+                    if (elapsedSeconds < DELAY_SECONDS) return false;
                 }
-
                 return true;
             });
 
@@ -972,7 +918,6 @@
 
             currentData.forEach((item, index) => {
                 const isExpanded = expandedRows.has(String(item.id));
-
                 const trMain = document.createElement('tr');
                 trMain.className = (index % 2 === 0 ? 'bg-white hover:bg-amber-50/50' : 'bg-slate-50/80 hover:bg-amber-50/50') + ' transition cursor-pointer';
                 trMain.onclick = (e) => {
@@ -980,33 +925,23 @@
                     toggleRowDetails(item.id);
                 };
 
-                const cellBgClass = entryTypeCellStyles[item.entryType] || 'border-l border-gray-200 font-bold text-slate-800';
-
-                const dateDisplay = (item.entryType === 'اعتذار فترة' && item.endDate)
+                const cellBgClass = entryTypeCellStyles[item.entryType] || 'bg-slate-700 text-white font-black border-l border-slate-800';
+                const dateDisplay = (item.endDate)
                     ? `<span class="text-purple-950 font-black">من ${item.date} إلى ${item.endDate}</span>`
-                    : item.date;
+                    : (item.date || '-');
 
                 let quickStatusBadge = '';
-                if (item.ccExecuted) {
-                    quickStatusBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full text-xs font-black">✅ تم التنفيذ</span>`;
-                } else if (item.ccSeen) {
-                    quickStatusBadge = `<span class="bg-blue-100 text-blue-800 border border-blue-300 px-2.5 py-0.5 rounded-full text-xs font-black">👁️ تمت الرؤية</span>`;
-                } else {
-                    quickStatusBadge = `<span class="bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-0.5 rounded-full text-xs font-bold">بانتظار الإجراء</span>`;
-                }
+                if (item.ccExecuted) quickStatusBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full text-xs font-black">✅ تم التنفيذ</span>`;
+                else if (item.ccSeen) quickStatusBadge = `<span class="bg-blue-100 text-blue-800 border border-blue-300 px-2.5 py-0.5 rounded-full text-xs font-black">👁️ تمت الرؤية</span>`;
+                else quickStatusBadge = `<span class="bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-0.5 rounded-full text-xs font-bold">بانتظار الإجراء</span>`;
 
                 trMain.innerHTML = `
                     <td class="py-3.5 px-3 border-l border-gray-200 font-black text-slate-700">${index + 1}</td>
-                    
-                    <td class="py-3.5 px-3 text-center text-sm ${cellBgClass}">
-                        ${item.entryType}
-                    </td>
-
-                    <td class="py-3.5 px-3 border-l border-gray-200 font-black text-blue-950 text-base">${item.doctorName}</td>
+                    <td class="py-3.5 px-3 text-center text-sm ${cellBgClass}">${item.entryType}</td>
+                    <td class="py-3.5 px-3 border-l border-gray-200 font-black text-blue-950 text-base">${item.doctorName || '-'}</td>
                     <td class="py-3.5 px-3 border-l border-gray-200 font-bold">${renderBranchBadges(item.branch)}</td>
                     <td class="py-3.5 px-3 border-l border-gray-200 font-bold text-slate-800">${dateDisplay}</td>
                     <td class="py-3.5 px-3 border-l border-gray-200 font-bold">${quickStatusBadge}</td>
-                    
                     <td class="py-3.5 px-3 no-print">
                         <button type="button" onclick="toggleRowDetails(${item.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition border shadow-sm ${isExpanded ? 'bg-blue-900 text-white border-blue-950' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'}">
                             <span>${isExpanded ? 'إخفاء' : 'التفاصيل'}</span>
@@ -1021,9 +956,8 @@
                     trDetail.className = "bg-gradient-to-b from-blue-50/70 to-slate-100/90 border-b-2 border-blue-900/30";
 
                     const canEdit = (currentUser.role === 'admin' || currentUser.role === 'subadmin');
-                    const createdTime = item.createdTimestamp || now;
-                    const elapsedSeconds = (now - createdTime) / 1000;
-                    const canEditorDelete = (elapsedSeconds <= 360);
+                    const elapsedSeconds = (now - (item.createdTimestamp || now)) / 1000;
+                    const canEditorDelete = (elapsedSeconds <= DELAY_SECONDS);
                     const canDelete = (currentUser.role === 'admin' || currentUser.role === 'subadmin') || (currentUser.role === 'editor' && canEditorDelete);
 
                     let editBtnHTML = canEdit ? `<button onclick="editAbsence(${item.id})" class="bg-blue-900 hover:bg-blue-950 text-white px-3.5 py-2 rounded-xl font-black text-sm shadow transition flex items-center gap-1.5"><span>✏️</span><span>تعديل الطلب</span></button>` : '';
@@ -1031,10 +965,8 @@
 
                     let deleteTimerBadge = '';
                     if (currentUser.role === 'editor' && canEditorDelete) {
-                        const remainingDeleteSec = Math.max(0, Math.ceil(360 - elapsedSeconds));
-                        const mins = Math.floor(remainingDeleteSec / 60);
-                        const secs = remainingDeleteSec % 60;
-                        deleteTimerBadge = `<span class="text-xs text-red-600 font-extrabold block">متاح للحذف (${mins}:${secs < 10 ? '0' : ''}${secs})</span>`;
+                        const rem = Math.max(0, Math.ceil(DELAY_SECONDS - elapsedSeconds));
+                        deleteTimerBadge = `<span class="text-xs text-red-600 font-extrabold block">متاح للحذف (${Math.floor(rem / 60)}:${rem % 60 < 10 ? '0' : ''}${rem % 60})</span>`;
                     }
 
                     const isCC = currentUser.role === 'callcenter' || currentUser.role === 'admin' || currentUser.role === 'subadmin';
@@ -1045,16 +977,15 @@
                     
                     let timerBadge = '';
                     if (item.ccExecuted && item.ccExecutedTimestamp) {
-                        const remaining = Math.max(0, Math.ceil(120 - ((now - item.ccExecutedTimestamp) / 1000)));
-                        const mins = Math.floor(remaining / 60);
-                        const secs = remaining % 60;
+                        const remaining = Math.max(0, Math.ceil(VANISH_SECONDS - ((now - item.ccExecutedTimestamp) / 1000)));
+                        const mins = Math.floor(remaining / 60), secs = remaining % 60;
                         timerBadge = `<span class="text-xs text-red-600 font-black animate-pulse bg-red-100 px-2.5 py-1 rounded-lg border border-red-300">⏱️ يختفي من الجدول خلال ${mins}:${secs < 10 ? '0' : ''}${secs}</span>`;
                     }
 
-                    let timingDisplay = '';
-                    if (item.entryType === 'اعتذار فترة') {
+                    let timingDisplay = '-';
+                    if (item.timeFrom === 'طوال الفترة') {
                         timingDisplay = `<span class="text-purple-950 font-black text-sm">طوال الفترة المحددة</span>`;
-                    } else {
+                    } else if (item.timeFrom && item.timeFrom !== '-') {
                         timingDisplay = `من <span class="text-blue-950 font-black text-sm">${item.timeFrom}</span> إلى <span class="text-blue-950 font-black text-sm">${item.timeTo}</span> (يوم <span class="text-slate-900 font-black">${item.day}</span>)`;
                     }
 
@@ -1063,73 +994,63 @@
                         hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
                     }) : '-';
 
+                    let customDataCardsHTML = '';
+                    if (item.customData && typeof item.customData === 'object') {
+                        Object.entries(item.customData).forEach(([k, v]) => {
+                            customDataCardsHTML += `
+                                <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 shadow-sm">
+                                    <span class="text-xs font-bold text-blue-800 block mb-1">${k}:</span>
+                                    <div class="text-base font-black text-slate-900">${v}</div>
+                                </div>`;
+                        });
+                    }
+
                     trDetail.innerHTML = `
                         <td colspan="7" class="p-5 text-right">
                             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                                
                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-b pb-4 text-sm font-bold text-slate-800">
-                                    
                                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
                                         <span class="text-xs font-bold text-gray-500 block mb-1">نوع الخدمة والعيادة:</span>
-                                        <div class="text-base">${renderClinicBadges(item.clinic, item.examType)}</div>
+                                        <div class="text-base flex flex-wrap gap-1">${renderClinicBadges(item.clinic, item.examType)}</div>
                                     </div>
-
                                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
                                         <span class="text-xs font-bold text-gray-500 block mb-1">المواعيد وساعات التواجد:</span>
                                         <div class="text-slate-900">${timingDisplay}</div>
                                     </div>
-
                                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
                                         <span class="text-xs font-bold text-gray-500 block mb-1">الطبيب البديل:</span>
                                         <div class="text-base font-black text-blue-950">${item.substituteDoctor && item.substituteDoctor !== '-' ? item.substituteDoctor : 'لا يوجد بديل'}</div>
                                     </div>
-
                                     <div class="md:col-span-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
                                         <span class="text-xs font-bold text-gray-500 block mb-1">الملاحظات وإجراءات المتابعة:</span>
                                         <div class="text-base font-black text-slate-900">${item.notes && item.notes !== '-' ? item.notes : '<span class="text-gray-400 font-normal">لا توجد ملاحظات مسجلة</span>'}</div>
                                     </div>
-
                                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
                                         <span class="text-xs font-bold text-gray-500 block mb-1">بيانات التسجيل بالنظام:</span>
                                         <div class="text-xs text-slate-700">سُجل بواسطة اليوزر: <span class="font-black text-blue-950">${item.created_by_name || 'مستخدم'}</span></div>
                                         <div class="text-xs font-mono text-slate-600 dir-ltr text-right mt-1 font-bold">${entryTimeFormatted}</div>
                                     </div>
-
+                                    ${customDataCardsHTML}
                                 </div>
-
                                 <div class="flex flex-wrap justify-between items-center gap-3 pt-1 no-print">
-                                    
                                     <div class="flex flex-wrap items-center gap-2.5">
                                         <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-xl border border-slate-200 shadow-inner">
                                             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-black text-blue-900 bg-white px-3.5 py-2 rounded-lg border border-blue-200 shadow-sm hover:bg-blue-50 transition">
                                                 <input type="checkbox" onchange="toggleCallCenterSeen(${item.id})" ${item.ccSeen ? 'checked disabled' : (!isCC ? 'disabled' : '')} class="w-4 h-4 accent-blue-600 rounded">
                                                 <span>تم الرؤية</span>
                                             </label>
-
                                             <label class="inline-flex items-center gap-1.5 select-none text-xs font-black ${!item.ccSeen ? 'text-gray-400 bg-gray-50 opacity-60 border border-gray-200' : 'text-emerald-900 bg-white border border-emerald-200 shadow-sm hover:bg-emerald-50 cursor-pointer'} px-3.5 py-2 rounded-lg transition">
                                                 <input type="checkbox" onchange="toggleCallCenterExecuted(${item.id})" ${item.ccExecuted ? 'checked disabled' : (isExecutedDisabled ? 'disabled' : '')} class="w-4 h-4 accent-emerald-600 rounded ${!item.ccSeen ? 'cursor-not-allowed' : 'cursor-pointer'}">
                                                 <span>تم التنفيذ</span>
                                             </label>
                                         </div>
-
-                                        <button onclick="shareWhatsAppById(${item.id})" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow transition" title="نسخ رسالة منسقة للواتساب">
-                                            <span>📱</span>
-                                            <span>مشاركة عبر الواتساب</span>
+                                        <button onclick="shareWhatsAppById(${item.id})" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow transition">
+                                            <span>📱</span><span>مشاركة عبر الواتساب</span>
                                         </button>
-
-                                        ${seenBadgeHTML}
-                                        ${executedBadgeHTML}
-                                        ${timerBadge}
+                                        ${seenBadgeHTML}${executedBadgeHTML}${timerBadge}
                                     </div>
-
-                                    <div class="flex items-center gap-2">
-                                        ${editBtnHTML}
-                                        ${deleteBtnHTML}
-                                        ${deleteTimerBadge}
-                                    </div>
-
+                                    <div class="flex items-center gap-2">${editBtnHTML}${deleteBtnHTML}${deleteTimerBadge}</div>
                                 </div>
-
                             </div>
                         </td>
                     `;
@@ -1140,39 +1061,39 @@
 
         function editAbsence(id) {
             if (currentUser.role !== 'admin' && currentUser.role !== 'subadmin') return;
-
             const item = absences.find(a => String(a.id) === String(id));
             if (!item) return;
 
             document.getElementById('editingAbsenceId').value = id;
             document.getElementById('entryType').value = item.entryType || 'اعتذار';
 
-            document.getElementById('doctorName').value = item.doctorName;
-            document.getElementById('clinic').value = item.clinic;
-            handleClinicChange();
+            document.getElementById('doctorName').value = item.doctorName === '-' ? '' : item.doctorName;
 
-            if (item.clinic === 'فحص' && item.examType && item.examType !== '-') {
+            if (item.clinic && item.clinic !== '-') {
+                selectedClinicsList = item.clinic.split(/[،,]/).map(c => c.trim()).filter(Boolean);
+            } else {
+                selectedClinicsList = [];
+            }
+            renderSelectedClinicTags();
+            updateExamTypeContainerState();
+
+            if (selectedClinicsList.includes('فحص') && item.examType && item.examType !== '-') {
                 selectedExamsList = item.examType.split(', ').map(v => v.trim());
                 renderSelectedExamTags();
             }
 
-            selectedBranchesList = item.branch ? [item.branch] : [];
+            selectedBranchesList = (item.branch && item.branch !== '-') ? [item.branch] : [];
             branchSchedulesData = {};
-            if (item.branch) {
-                branchSchedulesData[item.branch] = {
-                    date: item.date || '',
-                    endDate: item.endDate || '',
-                    day: item.day || '',
-                    timeFrom: item.timeFrom || '',
-                    timeTo: item.timeTo || ''
-                };
-            }
+            const brKey = (item.branch && item.branch !== '-') ? item.branch : 'عام';
+            branchSchedulesData[brKey] = {
+                date: item.date || '', endDate: item.endDate || '', day: item.day || '',
+                timeFrom: item.timeFrom || '', timeTo: item.timeTo || ''
+            };
             renderSelectedBranchTags();
-            renderBranchSchedules();
+            handleEntryTypeChange(item.customData || {});
 
             document.getElementById('substituteDoctor').value = item.substituteDoctor === '-' ? '' : item.substituteDoctor;
             document.getElementById('notes').value = item.notes === '-' ? '' : item.notes;
-
             document.getElementById('editAlertNotice').classList.remove('hidden');
             document.getElementById('absenceFormTitle').innerHTML = '✏️ تعديل بيانات الطلب';
             document.getElementById('absenceSubmitBtn').innerText = 'تحديث التعديلات';
@@ -1183,19 +1104,16 @@
         function resetAbsenceForm() {
             document.getElementById('absenceForm').reset();
             document.getElementById('editingAbsenceId').value = '';
-            document.getElementById('entryType').value = 'اعتذار';
-            
             document.getElementById('editAlertNotice').classList.add('hidden');
-
+            selectedClinicsList = [];
+            renderSelectedClinicTags();
+            updateExamTypeContainerState();
             selectedBranchesList = [];
             branchSchedulesData = {};
             renderSelectedBranchTags();
-            renderBranchSchedules();
-
             selectedExamsList = [];
             renderSelectedExamTags();
-            handleClinicChange();
-
+            handleEntryTypeChange();
             document.getElementById('absenceFormTitle').innerHTML = '➕ إضافة طلب / إجراء جديد';
             document.getElementById('absenceSubmitBtn').innerText = 'حفظ البيانات';
             document.getElementById('absenceCancelBtn').classList.add('hidden');
@@ -1204,20 +1122,16 @@
         async function deleteItem(id) {
             const target = absences.find(a => String(a.id) === String(id));
             if (!target) return;
-
-            const now = Date.now();
-            const elapsedSeconds = (now - (target.createdTimestamp || 0)) / 1000;
-
+            const elapsedSeconds = (Date.now() - (target.createdTimestamp || 0)) / 1000;
             const isManager = (currentUser.role === 'admin' || currentUser.role === 'subadmin');
 
-            if (!isManager && (currentUser.role !== 'editor' || elapsedSeconds > 360)) {
-                alert('عذراً، انتهت مهلة الـ 6 دقائق المتاحة للحذف!');
+            if (!isManager && (currentUser.role !== 'editor' || elapsedSeconds > DELAY_SECONDS)) {
+                alert('عذراً، انتهت المهلة المتاحة للحذف!');
                 return;
             }
 
             if (confirm('هل أنت متأكد من حذف هذا السجل؟')) {
                 const client = getSupabase();
-                // حذف فوري من الواجهة للسرعة
                 absences = absences.filter(a => String(a.id) !== String(id));
                 expandedRows.delete(String(id));
                 updateSummaryStats();
@@ -1225,16 +1139,12 @@
 
                 if (client) {
                     const { error } = await client.from('doctor_absences').delete().eq('id', id);
-                    if (error) {
-                        alert('⚠️ فشل الحذف من السيرفر: ' + error.message);
-                        await fetchAbsences();
-                        return;
-                    }
-                    if (target.doctorName && target.doctorName.trim()) {
+                    if (error) { alert('⚠️ فشل الحذف من السيرفر: ' + error.message); await fetchAbsences(); return; }
+                    if (target.doctorName && target.doctorName.trim() && target.doctorName !== '-') {
                         await client.from('notifications').delete().ilike('text', `%${target.doctorName.trim()}%`);
                     }
                 }
-                await createLog('حذف طلب', `تم حذف الإجراء/الطلب للطبيب (${target.doctorName || ''}) بواسطة (${currentUser.name})`);
+                await createLog('حذف طلب', `تم حذف الإجراء/الطلب (${target.entryType}) بواسطة (${currentUser.name})`);
                 await fetchAbsences();
                 await fetchNotifications();
             }
@@ -1265,7 +1175,6 @@
             const list = document.getElementById('notifList');
             const badge = document.getElementById('notifBadge');
             if (!list) return;
-
             const unread = notifications.filter(n => !n.is_read).length;
             if (unread > 0) { badge.innerText = unread; badge.classList.remove('hidden'); }
             else badge.classList.add('hidden');
@@ -1282,7 +1191,6 @@
         function setupRealtime() {
             const client = getSupabase();
             if (!client) return;
-
             const channelName = 'weh-live-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 
             client.channel(channelName)
@@ -1293,28 +1201,29 @@
                       updateSummaryStats();
                       renderTable(getFilteredAbsences());
                   }
-
                   await fetchAbsences();
-
                   if (payload.eventType === 'INSERT' && payload.new) {
                       playNotificationSound();
-                      showToast(`📢 تم إضافة (${payload.new.entry_type || 'إجراء'}) جديد للطبيب (${payload.new.doctor_name}) - ${payload.new.branch}`, 'success');
+                      showToast(`📢 تم إضافة (${payload.new.entry_type || 'إجراء'}) جديد`, 'success');
                   }
               })
               .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, async () => {
                   await fetchNotifications();
                   playNotificationSound();
               })
+              .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, async () => {
+                  await loadAppSettings(true);
+                  applyDynamicSettings();
+                  renderTable(getFilteredAbsences());
+              })
               .subscribe();
         }
 
-        // تحديث الجدول والإحصائيات كل ثانية
         setInterval(() => {
             renderTable(getFilteredAbsences());
             updateSummaryStats();
         }, 1000);
 
-        // مزامنة تلقائية كل 5 ثوانٍ مع سوبا بيز لضمان استلام الداتا فوراً
         setInterval(() => {
             fetchAbsences();
             fetchNotifications();

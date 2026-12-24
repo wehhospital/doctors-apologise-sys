@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات النظام - المستشفى الوطني للعيون</title>
+    <link rel="icon" type="image/png" href="assets/logo1.png">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Cairo', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 min-h-screen p-2 md:p-4">
+
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <div class="w-full max-w-[99%] mx-auto space-y-4">
+        
+        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-md border-t-4 border-blue-900 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-blue-50 text-blue-900 border border-blue-200 rounded-xl flex items-center justify-center text-2xl font-black shadow-inner">⚙️</div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black text-blue-950">إعدادات النظام الشاملة</h1>
+                    <p class="text-gray-600 text-xs font-bold mt-0.5">تحكم كامل في الإجراءات وحقولها، الفحوصات، الفروع، الساعات، ورسائل الإدارة</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="seedDefaultsToDB(true)" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-2 rounded-xl transition">🔄 استعادة الافتراضي</button>
+                <button onclick="logout()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3 py-2 rounded-xl transition">خروج 🚪</button>
+            </div>
+        </div>
+
+        <div class="flex gap-2 border-b border-gray-300 pb-2 overflow-x-auto">
+            <a href="index.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-slate-200 shadow">📋 جدول الاعتذارات</a>
+            <a href="reports.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-slate-200 shadow">📊 التقارير والإحصائيات</a>
+            <a href="users.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-slate-200 shadow">👥 إدارة المستخدمين</a>
+            <a href="logs.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-white text-gray-700 hover:bg-slate-200 shadow">📜 سجل العمليات (Logs)</a>
+            <a href="settings.html" class="px-5 py-2.5 rounded-lg text-sm font-extrabold bg-blue-900 text-white shadow">⚙️ الإعدادات</a>
+        </div>
+
+        <div class="flex flex-wrap gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+            <button onclick="switchTab('branches')" id="tab-branches" class="tab-btn px-4 py-2 rounded-xl text-sm font-black bg-blue-900 text-white transition">🏥 الفروع</button>
+            <button onclick="switchTab('exams')" id="tab-exams" class="tab-btn px-4 py-2 rounded-xl text-sm font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🔬 أنواع الفحوصات</button>
+            <button onclick="switchTab('entry_types')" id="tab-entry_types" class="tab-btn px-4 py-2 rounded-xl text-sm font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📌 أنواع الإجراءات وحقولها</button>
+            <button onclick="switchTab('clinics')" id="tab-clinics" class="tab-btn px-4 py-2 rounded-xl text-sm font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🩺 العيادات والخدمات</button>
+            <button onclick="switchTab('times')" id="tab-times" class="tab-btn px-4 py-2 rounded-xl text-sm font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🕒 أوقات العمل (الساعات)</button>
+            <button onclick="switchTab('admin_messages')" id="tab-admin_messages" class="tab-btn px-4 py-2 rounded-xl text-sm font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📢 رسائل الإدارة</button>
+            <button onclick="switchTab('system')" id="tab-system" class="tab-btn px-4 py-2 rounded-xl text-sm font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🛠️ إعدادات النظام العامة</button>
+        </div>
+
+        <div id="listSection" class="space-y-4">
+            <div class="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
+                <h2 id="formSectionTitle" class="text-lg font-black text-blue-950 mb-4 border-b pb-2">➕ إضافة عنصر جديد</h2>
+                <form id="settingItemForm" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <input type="hidden" id="editSettingId">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">الاسم / القيمة *</label>
+                        <input type="text" id="itemLabel" required placeholder="مثال: تنبيه، عيادة جديدة، فحص..." class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+
+                    <div id="colorSelectContainer">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">اللون المميز</label>
+                        <select id="itemColor" class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">
+                            <option value="blue">🟦 أزرق</option>
+                            <option value="emerald">🟩 أخضر</option>
+                            <option value="red">🟥 أحمر</option>
+                            <option value="amber">🟨 أصفر / برتقالي</option>
+                            <option value="purple">🟪 بنفسجي</option>
+                            <option value="indigo">🟦 نيلي</option>
+                            <option value="rose">🟥 وردي</option>
+                            <option value="teal">🌊 تركواز</option>
+                            <option value="slate">⬜ رمادي</option>
+                        </select>
+                    </div>
+
+                    <div id="emojiContainer">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">أيقونة / إيموجي (اختياري)</label>
+                        <input type="text" id="itemExtra" placeholder="مثال: 📢 أو 🏥" class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+
+                    <div id="entryTypeBuilder" class="hidden md:col-span-4 bg-slate-50 p-4 rounded-2xl border border-blue-200 space-y-4">
+                        <div class="border-b pb-2 flex flex-wrap justify-between items-center gap-2">
+                            <h3 class="text-sm font-black text-blue-950">🧩 التحكم في حقول (Inputs) هذا الإجراء:</h3>
+                            <span class="text-xs text-gray-500 font-bold">حدد الحقول التي تظهر عند اختيار هذا الإجراء في الصفحة الرئيسية</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-700 mb-2">1️⃣ الحقول الأساسية للنظام:</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-300 cursor-pointer text-xs font-bold">
+                                    <input type="checkbox" id="cfg_doctorName" checked class="w-4 h-4 accent-blue-900">
+                                    <span>👨‍⚕️ اسم الطبيب</span>
+                                </label>
+                                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-300 cursor-pointer text-xs font-bold">
+                                    <input type="checkbox" id="cfg_clinic" checked class="w-4 h-4 accent-blue-900">
+                                    <span>🩺 العيادة / الفحص</span>
+                                </label>
+                                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-300 cursor-pointer text-xs font-bold">
+                                    <input type="checkbox" id="cfg_branches" checked class="w-4 h-4 accent-blue-900">
+                                    <span>🏥 الفرع / الفروع</span>
+                                </label>
+                                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-300 cursor-pointer text-xs font-bold">
+                                    <input type="checkbox" id="cfg_substituteDoctor" checked class="w-4 h-4 accent-blue-900">
+                                    <span>🔄 الطبيب البديل</span>
+                                </label>
+                                <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-300 cursor-pointer text-xs font-bold">
+                                    <input type="checkbox" id="cfg_notes" checked class="w-4 h-4 accent-blue-900">
+                                    <span>📝 الملاحظات</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-black text-slate-700 mb-1">2️⃣ نظام التاريخ والساعات لهذا الإجراء:</label>
+                                <select id="cfg_scheduleMode" class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">
+                                    <option value="daily">📅 يومي (تاريخ + يوم + من/إلى ساعة)</option>
+                                    <option value="period">🟣 فترة (من تاريخ + إلى تاريخ بدون ساعات)</option>
+                                    <option value="none">🚫 بدون مواعيد أو ساعات (إخفاء قسم المواعيد)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-3 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-black text-slate-700">3️⃣ حقول إضافية مخصصة (Custom Inputs):</label>
+                                <button type="button" onclick="addCustomFieldRow()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-lg shadow transition">➕ إضافة حقل جديد</button>
+                            </div>
+                            <div id="customFieldsBuilderList" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-4 flex justify-end gap-2">
+                        <button type="button" onclick="resetItemForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 px-4 rounded-xl text-sm transition">إلغاء / إعادة ضبط</button>
+                        <button type="submit" class="bg-blue-900 hover:bg-blue-950 text-white font-black py-2 px-6 rounded-xl text-sm shadow transition">💾 حفظ في الداتا بيز</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-300 w-full">
+                <table class="w-full text-center border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-white text-sm font-black border-b-2 border-slate-950">
+                            <th class="p-3.5 border-l border-slate-700 w-16">#</th>
+                            <th class="p-3.5 border-l border-slate-700 text-blue-200">الاسم / القيمة</th>
+                            <th class="p-3.5 border-l border-slate-700">الشكل / اللون</th>
+                            <th class="p-3.5 border-l border-slate-700" id="extraColHeader">التفاصيل</th>
+                            <th class="p-3.5 w-48">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="settingsTableBody" class="divide-y divide-gray-200 text-sm font-bold text-slate-800"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 📢 قسم رسائل الإدارة لكل المستخدمين -->
+        <div id="adminMessagesSection" class="hidden space-y-4">
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+                <h2 class="text-xl font-black text-blue-950 mb-2 border-b pb-2">📢 إرسال رسالة / تنبيه من الإدارة لجميع المستخدمين</h2>
+                <p class="text-xs font-bold text-gray-500 mb-4">الرسالة هتظهر في أعلى الشاشة لكل المستخدمين (سواء فاتحين حالياً أو أول ما يفتحوا الموقع) وتفضل ظاهرة عندهم لحد ما يضغطوا "تمام" أو "إغلاق".</p>
+                <form id="adminMessageForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">عنوان الرسالة *</label>
+                        <input type="text" id="msgTitle" required value="رسالة من الإدارة" placeholder="مثال: تنبيه هام / تحديث جديد" class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">لون الشريط</label>
+                        <select id="msgColor" class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-bold bg-white focus:ring-2 focus:ring-blue-700">
+                            <option value="blue">🟦 أزرق رسمي (إعلان)</option>
+                            <option value="amber">🟨 أصفر / برتقالي (تنبيه)</option>
+                            <option value="red">🟥 أحمر (عاجل جداً)</option>
+                            <option value="emerald">🟩 أخضر (تحديث / خبر)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">نص الرسالة *</label>
+                        <textarea id="msgBody" required rows="3" placeholder="اكتب الرسالة اللي عايزها تظهر للجميع هنا..." class="w-full border border-gray-400 rounded-xl p-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700"></textarea>
+                    </div>
+                    <div class="md:col-span-3 flex justify-end">
+                        <button type="submit" class="bg-blue-900 hover:bg-blue-950 text-white font-black py-2.5 px-6 rounded-xl text-sm shadow transition">📢 نشر الرسالة للجميع</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-300 w-full">
+                <table class="w-full text-center border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-white text-sm font-black border-b-2 border-slate-950">
+                            <th class="p-3.5 border-l border-slate-700 w-16">#</th>
+                            <th class="p-3.5 border-l border-slate-700 text-blue-200">العنوان</th>
+                            <th class="p-3.5 border-l border-slate-700">نص الرسالة</th>
+                            <th class="p-3.5 w-32">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminMessagesTableBody" class="divide-y divide-gray-200 text-sm font-bold text-slate-800"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="systemSection" class="hidden bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+            <h2 class="text-xl font-black text-blue-950 mb-4 border-b pb-2">🛠️ إعدادات البرنامج العامة</h2>
+            <form id="systemSettingsForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">اسم المستشفى / عنوان الصفحة الرئيسية</label>
+                    <input type="text" id="sysTitle" required class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">الوصف الفرعي أسفل العنوان</label>
+                    <input type="text" id="sysSubtitle" required class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">مهلة ظهور الطلب للكول سينتر وحذف مدخل البيانات (بالثواني)</label>
+                    <input type="number" id="sysDelaySeconds" min="0" required class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">مدة اختفاء الطلب من الجدول بعد "تم التنفيذ" (بالثواني)</label>
+                    <input type="number" id="sysVanishSeconds" min="5" required class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">نص تنبيه التعديل</label>
+                    <input type="text" id="sysEditNotice" required class="w-full border border-gray-400 rounded-xl p-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-700">
+                </div>
+                <div class="md:col-span-2 flex justify-end pt-2">
+                    <button type="submit" class="bg-blue-900 hover:bg-blue-950 text-white font-black py-2.5 px-6 rounded-xl text-sm shadow transition">💾 حفظ الإعدادات العامة</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        const currentUser = checkAuth('admin');
+        let currentTab = 'branches';
+        let allRows = [];
+        let customFieldsDraft = [];
+
+        const tabTitles = {
+            branches: '🏥 إدارة الفروع',
+            exams: '🔬 إدارة أنواع الفحوصات',
+            entry_types: '📌 إدارة أنواع الإجراءات وحقولها',
+            clinics: '🩺 إدارة العيادات والخدمات',
+            times: '🕒 إدارة أوقات العمل (الساعات)'
+        };
+
+        async function initSettingsPage() { await loadSettingsFromDB(); }
+
+        async function loadSettingsFromDB() {
+            const client = getSupabase();
+            if (!client) return;
+            const { data, error } = await client.from('app_settings').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true });
+            if (error) { alert('⚠️ خطأ في قاعدة البيانات:\n' + error.message); return; }
+            if (!data || data.length === 0) { await seedDefaultsToDB(false); return; }
+            allRows = data;
+            await loadAppSettings(true);
+            renderAdminMessagesBanner();
+            renderCurrentTab();
+        }
+
+        async function seedDefaultsToDB(askConfirm = true) {
+            if (askConfirm && !confirm('هل تريد استعادة الإعدادات الافتراضية؟')) return;
+            const client = getSupabase();
+            if (!client) return;
+            if (askConfirm) await client.from('app_settings').delete().neq('id', 0);
+
+            const seedPayload = [];
+            let order = 1;
+            DEFAULT_APP_SETTINGS.branches.forEach(b => seedPayload.push({ category: 'branches', label: b.label, color_style: b.color_style, extra: b.extra, sort_order: order++ }));
+            order = 1;
+            DEFAULT_APP_SETTINGS.exams.forEach(e => seedPayload.push({ category: 'exams', label: e.label, color_style: 'slate', extra: '', sort_order: order++ }));
+            order = 1;
+            DEFAULT_APP_SETTINGS.entry_types.forEach(t => seedPayload.push({ category: 'entry_types', label: t.label, color_style: t.color_style, extra: t.extra, sort_order: order++ }));
+            order = 1;
+            DEFAULT_APP_SETTINGS.clinics.forEach(c => seedPayload.push({ category: 'clinics', label: c.label, color_style: c.color_style, extra: c.extra, sort_order: order++ }));
+            order = 1;
+            DEFAULT_APP_SETTINGS.times.forEach(tm => seedPayload.push({ category: 'times', label: tm.label, color_style: 'slate', extra: tm.extra, sort_order: order++ }));
+            Object.entries(DEFAULT_APP_SETTINGS.system).forEach(([k, v]) => seedPayload.push({ category: 'system', label: k, color_style: 'system', extra: String(v), sort_order: 1 }));
+
+            const { error } = await client.from('app_settings').insert(seedPayload);
+            if (error) { alert('⚠️ فشل الحفظ: ' + error.message); return; }
+            if (askConfirm) {
+                await createLog('استعادة الإعدادات', `قام المدير (${currentUser.name}) باستعادة الإعدادات الافتراضية`);
+                showToast('✅ تم استعادة الإعدادات الافتراضية', 'success');
+            }
+            await loadSettingsFromDB();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            document.getElementById(`tab-${tab}`).className = 'tab-btn px-4 py-2 rounded-xl text-sm font-black bg-blue-900 text-white transition';
+
+            document.getElementById('listSection').classList.toggle('hidden', tab === 'system' || tab === 'admin_messages');
+            document.getElementById('systemSection').classList.toggle('hidden', tab !== 'system');
+            document.getElementById('adminMessagesSection').classList.toggle('hidden', tab !== 'admin_messages');
+
+            if (tab === 'system') fillSystemForm();
+            else if (tab === 'admin_messages') renderAdminMessagesTable();
+            else { resetItemForm(); renderCurrentTab(); }
+        }
+
+        function renderAdminMessagesTable() {
+            const msgs = allRows.filter(r => r.category === 'admin_messages').slice().reverse();
+            const tbody = document.getElementById('adminMessagesTableBody');
+            tbody.innerHTML = '';
+            if (msgs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-gray-400">لا توجد رسائل منشورة حالياً</td></tr>`;
+                return;
+            }
+            msgs.forEach((m, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="p-3 border-l font-black text-gray-500">${idx + 1}</td>
+                    <td class="p-3 border-l text-blue-950 font-extrabold">${m.label}</td>
+                    <td class="p-3 border-l text-right pr-4 text-slate-700">${m.extra}</td>
+                    <td class="p-3">
+                        <button onclick="deleteSettingItem(${m.id})" class="text-red-600 hover:text-red-800 font-bold">🗑️ حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('adminMessageForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('msgTitle').value.trim();
+            const body = document.getElementById('msgBody').value.trim();
+            const color = document.getElementById('msgColor').value;
+            const client = getSupabase();
+            if (!client || !body) return;
+
+            const { error } = await client.from('app_settings').insert([{
+                category: 'admin_messages',
+                label: title || 'رسالة من الإدارة',
+                color_style: color,
+                extra: body,
+                sort_order: 1
+            }]);
+
+            if (error) { alert('⚠️ فشل نشر الرسالة: ' + error.message); return; }
+            await createLog('نشر رسالة إدارة', `قام المدير (${currentUser.name}) بنشر رسالة للجميع: ${body}`);
+            showToast('📢 تم نشر الرسالة وستظهر لكل المستخدمين!', 'success');
+            document.getElementById('msgBody').value = '';
+            await loadSettingsFromDB();
+        });
+
+        function addCustomFieldRow(field = { name: '', type: 'text', options: '', required: false }) {
+            customFieldsDraft.push({ ...field });
+            renderCustomFieldsBuilder();
+        }
+
+        function removeCustomFieldRow(idx) {
+            customFieldsDraft.splice(idx, 1);
+            renderCustomFieldsBuilder();
+        }
+
+        function updateCustomFieldDraft(idx, key, val) {
+            if (!customFieldsDraft[idx]) return;
+            customFieldsDraft[idx][key] = val;
+            if (key === 'type') renderCustomFieldsBuilder();
+        }
+
+        function renderCustomFieldsBuilder() {
+            const container = document.getElementById('customFieldsBuilderList');
+            container.innerHTML = '';
+            if (customFieldsDraft.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-400 font-bold">لا توجد حقول إضافية. اضغط "إضافة حقل جديد" لإضافة حقول خاصة بهذا الإجراء.</p>`;
+                return;
+            }
+            customFieldsDraft.forEach((f, idx) => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-300';
+                row.innerHTML = `
+                    <div class="md:col-span-4"><input type="text" value="${f.name}" placeholder="اسم الحقل (مثال: سبب التنبيه)" onchange="updateCustomFieldDraft(${idx}, 'name', this.value)" class="w-full border border-gray-300 rounded-lg p-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-600"></div>
+                    <div class="md:col-span-3"><select onchange="updateCustomFieldDraft(${idx}, 'type', this.value)" class="w-full border border-gray-300 rounded-lg p-2 text-xs font-bold bg-white">
+                        <option value="text" ${f.type === 'text' ? 'selected' : ''}>📝 نص قصير</option>
+                        <option value="textarea" ${f.type === 'textarea' ? 'selected' : ''}>📄 نص طويل</option>
+                        <option value="number" ${f.type === 'number' ? 'selected' : ''}>🔢 رقم</option>
+                        <option value="date" ${f.type === 'date' ? 'selected' : ''}>📅 تاريخ</option>
+                        <option value="time" ${f.type === 'time' ? 'selected' : ''}>🕒 وقت</option>
+                        <option value="select" ${f.type === 'select' ? 'selected' : ''}>📋 قائمة اختيارات</option>
+                    </select></div>
+                    <div class="md:col-span-3 ${f.type === 'select' ? '' : 'hidden'}"><input type="text" value="${f.options || ''}" placeholder="الخيارات مفصولة بـ , (مثال: عاجل, عادي)" onchange="updateCustomFieldDraft(${idx}, 'options', this.value)" class="w-full border border-gray-300 rounded-lg p-2 text-xs font-bold outline-none"></div>
+                    <div class="md:col-span-1 flex items-center justify-center"><label class="flex items-center gap-1 text-[11px] font-bold cursor-pointer"><input type="checkbox" ${f.required ? 'checked' : ''} onchange="updateCustomFieldDraft(${idx}, 'required', this.checked)" class="accent-blue-900"><span>إجباري</span></label></div>
+                    <div class="md:col-span-1 text-left"><button type="button" onclick="removeCustomFieldRow(${idx})" class="bg-red-50 hover:bg-red-100 text-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold">❌</button></div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function renderCurrentTab() {
+            if (currentTab === 'system') { fillSystemForm(); return; }
+            if (currentTab === 'admin_messages') { renderAdminMessagesTable(); return; }
+
+            document.getElementById('formSectionTitle').innerText = `➕ إضافة / تعديل في (${tabTitles[currentTab]})`;
+            const showColor = (currentTab !== 'exams' && currentTab !== 'times');
+            document.getElementById('colorSelectContainer').style.display = showColor ? 'block' : 'none';
+            document.getElementById('emojiContainer').style.display = (currentTab === 'exams') ? 'none' : 'block';
+            document.getElementById('entryTypeBuilder').classList.toggle('hidden', currentTab !== 'entry_types');
+            document.getElementById('extraColHeader').innerText = currentTab === 'entry_types' ? 'الحقول المفعّلة' : 'ملاحظة / أيقونة';
+
+            const filtered = allRows.filter(r => r.category === currentTab);
+            const tbody = document.getElementById('settingsTableBody');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-gray-400">لا توجد عناصر مسجلة في هذا القسم</td></tr>`;
+                return;
+            }
+
+            filtered.forEach((row, idx) => {
+                let displayExtra = row.extra || '-';
+                let emojiForBadge = row.extra || '';
+                if (currentTab === 'entry_types') {
+                    const cfg = parseEntryTypeConfig(row.extra, row.label);
+                    emojiForBadge = cfg.emoji;
+                    const activeBuiltIns = Object.entries(cfg.fields).filter(([k, v]) => v).length;
+                    const modeText = cfg.scheduleMode === 'none' ? 'بدون مواعيد' : (cfg.scheduleMode === 'period' ? 'فترة' : 'يومي');
+                    displayExtra = `${activeBuiltIns} حقول أساسية | ${modeText} | ${cfg.customFields.length} مخصصة`;
+                }
+
+                const badgeHTML = buildBadgeHTML(row.label, row.color_style, emojiForBadge);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="p-3 border-l font-black text-gray-500">${idx + 1}</td>
+                    <td class="p-3 border-l text-blue-950 font-extrabold">${row.label}</td>
+                    <td class="p-3 border-l">${badgeHTML}</td>
+                    <td class="p-3 border-l text-xs text-gray-600">${displayExtra}</td>
+                    <td class="p-3 space-x-2 space-x-reverse">
+                        <button onclick="editItem(${row.id})" class="text-blue-700 hover:text-blue-900 font-bold">✏️ تعديل</button>
+                        <button onclick="deleteSettingItem(${row.id})" class="text-red-600 hover:text-red-800 font-bold">❌ حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('settingItemForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editSettingId').value;
+            const label = document.getElementById('itemLabel').value.trim();
+            const color_style = document.getElementById('itemColor').value;
+            let extra = document.getElementById('itemExtra').value.trim();
+
+            if (currentTab === 'entry_types') {
+                const validCustomFields = customFieldsDraft.filter(f => f.name && f.name.trim() !== '');
+                extra = JSON.stringify({
+                    emoji: extra,
+                    fields: {
+                        doctorName: document.getElementById('cfg_doctorName').checked,
+                        clinic: document.getElementById('cfg_clinic').checked,
+                        branches: document.getElementById('cfg_branches').checked,
+                        substituteDoctor: document.getElementById('cfg_substituteDoctor').checked,
+                        notes: document.getElementById('cfg_notes').checked
+                    },
+                    scheduleMode: document.getElementById('cfg_scheduleMode').value,
+                    customFields: validCustomFields
+                });
+            }
+
+            const client = getSupabase();
+            if (!client || !label) return;
+
+            if (editId) {
+                const { error } = await client.from('app_settings').update({ label, color_style, extra }).eq('id', Number(editId));
+                if (error) { alert('⚠️ خطأ التعديل: ' + error.message); return; }
+                await createLog('تعديل إعداد', `تم تعديل (${label}) في قسم (${tabTitles[currentTab]})`);
+                showToast('✅ تم تعديل العنصر بنجاح', 'success');
+            } else {
+                const maxOrder = allRows.filter(r => r.category === currentTab).length + 1;
+                const { error } = await client.from('app_settings').insert([{ category: currentTab, label, color_style, extra, sort_order: maxOrder }]);
+                if (error) { alert('⚠️ خطأ الإضافة: ' + error.message); return; }
+                await createLog('إضافة إعداد', `تم إضافة (${label}) في قسم (${tabTitles[currentTab]})`);
+                showToast('✅ تم إضافة العنصر وحفظه في الداتا بيز', 'success');
+            }
+
+            resetItemForm();
+            await loadSettingsFromDB();
+        });
+
+        function editItem(id) {
+            const row = allRows.find(r => Number(r.id) === Number(id));
+            if (!row) return;
+            document.getElementById('editSettingId').value = row.id;
+            document.getElementById('itemLabel').value = row.label;
+            document.getElementById('itemColor').value = row.color_style || 'blue';
+
+            if (currentTab === 'entry_types') {
+                const cfg = parseEntryTypeConfig(row.extra, row.label);
+                document.getElementById('itemExtra').value = cfg.emoji || '';
+                document.getElementById('cfg_doctorName').checked = cfg.fields.doctorName;
+                document.getElementById('cfg_clinic').checked = cfg.fields.clinic;
+                document.getElementById('cfg_branches').checked = cfg.fields.branches;
+                document.getElementById('cfg_substituteDoctor').checked = cfg.fields.substituteDoctor;
+                document.getElementById('cfg_notes').checked = cfg.fields.notes;
+                document.getElementById('cfg_scheduleMode').value = cfg.scheduleMode;
+                customFieldsDraft = JSON.parse(JSON.stringify(cfg.customFields || []));
+                renderCustomFieldsBuilder();
+            } else {
+                document.getElementById('itemExtra').value = row.extra || '';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetItemForm() {
+            document.getElementById('settingItemForm').reset();
+            document.getElementById('editSettingId').value = '';
+            document.getElementById('cfg_doctorName').checked = true;
+            document.getElementById('cfg_clinic').checked = true;
+            document.getElementById('cfg_branches').checked = true;
+            document.getElementById('cfg_substituteDoctor').checked = true;
+            document.getElementById('cfg_notes').checked = true;
+            document.getElementById('cfg_scheduleMode').value = 'daily';
+            customFieldsDraft = [];
+            renderCustomFieldsBuilder();
+        }
+
+        async function deleteSettingItem(id) {
+            const row = allRows.find(r => Number(r.id) === Number(id));
+            if (!row) return;
+            if (!confirm(`هل أنت متأكد من حذف "${row.label}"؟`)) return;
+            const client = getSupabase();
+            const { error } = await client.from('app_settings').delete().eq('id', Number(id));
+            if (error) { alert('⚠️ فشل الحذف: ' + error.message); return; }
+            await createLog('حذف إعداد', `تم حذف (${row.label})`);
+            showToast('🗑️ تم الحذف بنجاح', 'success');
+            await loadSettingsFromDB();
+        }
+
+        function fillSystemForm() {
+            const sysMap = {};
+            allRows.filter(r => r.category === 'system').forEach(r => { sysMap[r.label] = r.extra; });
+            document.getElementById('sysTitle').value = sysMap.page_title || DEFAULT_APP_SETTINGS.system.page_title;
+            document.getElementById('sysSubtitle').value = sysMap.page_subtitle || DEFAULT_APP_SETTINGS.system.page_subtitle;
+            document.getElementById('sysDelaySeconds').value = sysMap.delay_seconds || DEFAULT_APP_SETTINGS.system.delay_seconds;
+            document.getElementById('sysVanishSeconds').value = sysMap.vanish_seconds || DEFAULT_APP_SETTINGS.system.vanish_seconds;
+            document.getElementById('sysEditNotice').value = sysMap.edit_notice || DEFAULT_APP_SETTINGS.system.edit_notice;
+        }
+
+        document.getElementById('systemSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const client = getSupabase();
+            if (!client) return;
+            const updates = {
+                page_title: document.getElementById('sysTitle').value.trim(),
+                page_subtitle: document.getElementById('sysSubtitle').value.trim(),
+                delay_seconds: document.getElementById('sysDelaySeconds').value.trim(),
+                vanish_seconds: document.getElementById('sysVanishSeconds').value.trim(),
+                edit_notice: document.getElementById('sysEditNotice').value.trim()
+            };
+            for (const [key, val] of Object.entries(updates)) {
+                const existing = allRows.find(r => r.category === 'system' && r.label === key);
+                if (existing) await client.from('app_settings').update({ extra: val }).eq('id', existing.id);
+                else await client.from('app_settings').insert([{ category: 'system', label: key, color_style: 'system', extra: val, sort_order: 1 }]);
+            }
+            await createLog('تعديل إعدادات النظام', `قام المدير (${currentUser.name}) بتحديث الإعدادات العامة للبرنامج`);
+            showToast('✅ تم حفظ الإعدادات العامة في الداتا بيز', 'success');
+            await loadSettingsFromDB();
+        });
+
+        initSettingsPage();
+    </script>
+</body>
+</html>
